@@ -85,6 +85,11 @@ class CostMaskEnv:
         self.filter_prob = float(getattr(args, "lag_filter_prob", 1.0))
         self.teach = self.filter_on and self.filter_prob < 1.0
         self.warm_apply = int(getattr(args, "lag_warmup", 0))
+        # [ES] 27 Nov (v3, arm C "judge only"): --lag_warm_filter False keeps the filter out of flight in the warm-up
+        # too, so with --lag_filter_prob 0 it never flies an aircraft: it only computes its masks (the teacher's
+        # target). Default True = unchanged.
+        if not bool(getattr(args, "lag_warm_filter", True)):
+            self.warm_apply = 0
         self.apply = None                    # (n,) bool per aircraft, drawn at each reset
         self._rng = np.random.default_rng([int(getattr(args, "seed", 0)), int(rank), 20112026])
         self.final = None
