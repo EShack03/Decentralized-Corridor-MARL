@@ -38,6 +38,10 @@ from pathlib import Path
 # Separation unchanged from v1 (factor 1.0, floor 0.01, cap 10).
 V2 = ["--lag_err_clip", "1.0", "--lag_int_clamp", "True", "--lag_budget_factor_corr", "1.0",
       "--lag_budget_floor_corr", "0.1", "--lag_lambda_max_corr", "3.0"]
+# [ES] 27 Nov - v3 (both arms): v2 multiplier, separation = losses only, corridor cap 3 and floor 0.1; budgets are
+# fixed per stage (STAGE_BUDGETS), so the budget factors are unused.
+V3 = ["--lag_err_clip", "1.0", "--lag_int_clamp", "True", "--lag_near_weight", "0",
+      "--lag_budget_floor_corr", "0.1", "--lag_lambda_max_corr", "3.0"]
 SETUPS = {
     "penalty":      ["--lag_mode", "penalty", "--lag_filter", "True"],
     "lagrangian":   ["--lag_mode", "lagrangian", "--lag_filter", "True"],
@@ -71,9 +75,28 @@ SETUPS = {
     # for the teaching (no filter in the loop, no mask term), so B v2 vs C isolates the filter as teacher.
     "lag_orig2": ["--lag_mode", "lagrangian", "--lag_filter", "False", "--lag_filter_kind", "final",
                   "--lag_budget_with_filter", "True", "--lag_mask_coef", "0", *V2],
+    # [ES] 27 Nov - v3: arm B and arm C held to the SAME standard, differing only in the teacher. Shared by both:
+    # separation cost = losses only (near-miss weight 0); fixed per-stage budgets (STAGE_BUDGETS, identical for
+    # both, never measured from the arm's own policy); v2 multiplier (anti-windup; caps 10 / 3); no filter in
+    # flight at any time, warm-up included (the warm-up only trains the cost critics).
+    # Arm C v3 adds the filter as a JUDGE only: its mask is computed for every aircraft every step and the v2
+    # teaching term (ref_masked) uses it; it never flies an aircraft (--lag_filter_prob 0, --lag_warm_filter False).
+    "lag_orig3": ["--lag_mode", "lagrangian", "--lag_filter", "False", "--lag_filter_kind", "final",
+                  "--lag_budget_with_filter", "False", "--lag_mask_coef", "0", *V3],
+    "lag_teach3": ["--lag_mode", "lagrangian", "--lag_filter", "True", "--lag_filter_kind", "final",
+                   "--lag_mask_coef", "1.0", "--lag_aux_balanced", "True", "--lag_aux_rows", "8192",
+                   "--lag_teach_target", "ref_masked", "--lag_warm_filter", "False", *V3],
 }
 # share of aircraft with the filter applied, per stage, for set-ups that fade the filter out
-FILTER_PROBS = {"lag_teach": "0.8,0.4,0", "lag_teach2": "0.8,0.4,0"}
+FILTER_PROBS = {"lag_teach": "0.8,0.4,0", "lag_teach2": "0.8,0.4,0", "lag_teach3": "0,0,0"}
+# [ES] 27 Nov (v3): fixed budgets per stage, "separation:corridor" (per aircraft per 200 s episode), identical for
+# both v3 arms. Separation = loss-of-separation aircraft-seconds (each aircraft closer than 152.4 m to another
+# counts 1 per second). Values set before launch, see the v3 pre-registration.
+# Measured 28 Nov on the server in training conditions (warm-up only, actor frozen, 16 workers, 208-240 episodes per
+# point): original policy 6.278 / 4.986 / 5.310 at 10 / 15 / 20 aircraft; the four B v2 policies at 20: 0.058 /
+# 0.086 / 0.121 / 0.088 -> target T = median 0.087; budget_k = original(N_k) x (T / original(20))^(k/3).
+_V3B = "1.60:0.1,0.32:0.1,0.087:0.1"
+STAGE_BUDGETS = {"lag_orig3": _V3B, "lag_teach3": _V3B}
 LAYOUTS = ["single", "sequential", "merge", "mergeseq"]
 FIRST_SCEN = {"single": "working_three_phase_graph_hidegoals",
               "sequential": "three_phase_graph_sequential_hidegoals",
@@ -130,6 +153,8 @@ def main():
     ap.add_argument("--ppo_epoch", default="10", help="PPO epochs per update (original 10)")
     ap.add_argument("--filter_probs", default="",
                     help="per-stage share of aircraft with the filter applied (default: FILTER_PROBS[setup], else none)")
+    ap.add_argument("--budgets", default="",
+                    help="per-stage fixed budgets 'sep:corr,sep:corr,...' (default: STAGE_BUDGETS[setup], else measured)")
     ap.add_argument("--start", default="", help="weights for stage 1 (default: model_weights, or model_weights_distill/seed<seed>/r4 for --setup lag_distilled)")
     ap.add_argument("--cpu", action="store_true", help="train on CPU (no GPU)")
     ap.add_argument("--smoke", action="store_true",
@@ -157,6 +182,12 @@ def main():
     fp = (a.filter_probs or FILTER_PROBS.get(a.setup, "")).split(",") if (a.filter_probs or a.setup in FILTER_PROBS) else []
     if fp and len(fp) < len(stages):
         sys.exit(f"--filter_probs needs one value per stage ({len(stages)})")
+    bs = a.budgets or STAGE_BUDGETS.get(a.setup, "")
+    if bs == "TBD":
+        sys.exit(f"STAGE_BUDGETS for {a.setup} not set yet")
+    bs = [b.split(":") for b in bs.split(",")] if bs else []
+    if bs and (len(bs) < len(stages) or any(len(b) != 2 or float(b[0]) <= 0 or float(b[1]) <= 0 for b in bs)):
+        sys.exit(f"--budgets needs one positive 'sep:corr' per stage ({len(stages)})")
     for si, n in enumerate(stages):
         exp = f"lag_{a.setup}_N{n}_seed{a.seed}" + ("_smoke" if a.smoke else "")
         have = done_models(scen0, exp)
@@ -177,6 +208,7 @@ def main():
                "--lag_enable", *SETUPS[a.setup], "--lag_scenarios", ",".join(layouts),
                "--lag_filter_horizon", str(a.horizon), "--lag_warmup", str(warm),
                *(["--lag_filter_prob", fp[si]] if fp else []),
+               *(["--lag_budget_sep", bs[si][0], "--lag_budget_corr", bs[si][1]] if bs else []),
                *a.extra]
         if a.cpu:
             cmd += ["--cuda"]                        # store_false: turns CUDA off

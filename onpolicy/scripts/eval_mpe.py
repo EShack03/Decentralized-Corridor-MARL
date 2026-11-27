@@ -180,6 +180,9 @@ def parse_args(args, parser):
                         help="look-ahead (s) used instead of --cbf_horizon while an "
                              "aircraft is outside its corridor tube (e.g. the junction "
                              "gap). Default 0 = off (reproduces earlier runs).")
+    # [ES] 28 Nov (v3): report how often the filter overrides the policy's own move (needs --cbf_filter)
+    parser.add_argument("--cbf_log_interventions", action="store_true",
+                        help="count agent-steps where the filter blocks the move the policy would pick without it")
     parser.add_argument("--cbf_ignore_parked", action="store_true",
                         help="drop aircraft that have reached their goal (agent.status "
                              "True) from the filter's neighbour set: separation test, "

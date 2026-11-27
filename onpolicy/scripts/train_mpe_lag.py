@@ -250,6 +250,9 @@ def parse_args(args, parser):
     parser.add_argument("--lag_teach_target", type=str, default="blocked", choices=["blocked", "ref_masked"],
                         help="[ES] arm C v2: mask-term target. blocked = -log(1-p_blocked) (default, unchanged); "
                         "ref_masked = KL to the stage-start policy restricted to the filter's allowed moves.")
+    # [ES] 27 Nov (v3): False = the filter is not flown in the warm-up either (arm C v3, judge only). Default True.
+    parser.add_argument("--lag_warm_filter", type=lambda x: bool(strtobool(x)), default=True,
+                        help="with --lag_filter_prob < 1: fly the filter on every aircraft during the warm-up")
     parser.add_argument("--lag_corr_no_loosen", type=lambda x: bool(strtobool(x)), default=False,
                         help="[ES] arm C v2: a later stage's corridor budget may not exceed the previous stage's.")
     parser.add_argument("--lag_aux_balanced", type=lambda x: bool(strtobool(x)), default=False,

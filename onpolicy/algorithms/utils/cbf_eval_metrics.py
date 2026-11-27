@@ -199,6 +199,8 @@ class CBFEvalCollector:
         self.n_steps = 0
         self.n_no_safe = 0
         self.n_blocked = 0
+        self.n_interv = 0                    # [ES] 28 Nov: filter overrode the policy's own move (opt-in)
+        self.n_interv_steps = 0
 
     def begin_episode(self):
         self._sep = _SepAccum()
@@ -216,6 +218,10 @@ class CBFEvalCollector:
         self.n_steps += n_agents
         self.n_no_safe += int(no_safe_count)
         self.n_blocked += int(n_blocked)
+
+    def intervention_step(self, n_overridden, n_active):
+        self.n_interv += int(n_overridden)
+        self.n_interv_steps += int(n_active)
 
     def end_episode(self, num_collisions, success, conf_viol, spacing_viol,
                     throughput, completion_time):
@@ -263,6 +269,9 @@ class CBFEvalCollector:
             out["no_safe_action_rate"] = self.n_no_safe / self.n_steps
             out["avg_primitives_blocked"] = self.n_blocked / self.n_steps
             out["agent_steps"] = self.n_steps
+        if self.n_interv_steps:
+            out["intervention_rate"] = self.n_interv / self.n_interv_steps
+            out["intervention_steps"] = self.n_interv_steps
         return out
 
     def _lines(self, all_args, s):
@@ -305,6 +314,9 @@ class CBFEvalCollector:
             L.append(f"no-safe-action rate    : {s['no_safe_action_rate']*100:.2f}%  "
                      f"(of {s['agent_steps']} agent-steps)")
             L.append(f"avg primitives blocked : {s['avg_primitives_blocked']:.2f} / 25 per step")
+        if "intervention_rate" in s:
+            L.append(f"filter intervention rate : {s['intervention_rate']*100:.3f}%  "
+                     f"(policy's own move blocked; of {s['intervention_steps']} active agent-steps)")
         return L
 
     def finalize(self, all_args):

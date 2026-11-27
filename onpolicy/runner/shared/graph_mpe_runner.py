@@ -915,6 +915,20 @@ class GMPERunner(Runner):
 						_combined = available_actions * _mask[0]          # (na, n_act)
 						_empty = _combined.sum(axis=-1) == 0
 						_combined[_empty] = available_actions[_empty]     # never all-zero
+						# [ES] 28 Nov (v3): --cbf_log_interventions counts how often the filter overrides the
+						# policy: the move the policy would pick WITHOUT the filter (deterministic, same inputs;
+						# the returned recurrent state is discarded, so the run itself is unchanged) is blocked.
+						# Active aircraft only. Off by default.
+						if getattr(self.all_args, "cbf_log_interventions", False) and \
+								getattr(self, "cbf_eval", None) is not None:
+							_pref, _ = self.trainer.policy.act(
+								np.concatenate(obs), np.concatenate(node_obs), np.concatenate(adj),
+								np.concatenate(agent_id), np.concatenate(rnn_states), np.concatenate(masks),
+								available_actions=available_actions, deterministic=True)
+							_pref = _t2n(_pref).reshape(-1).astype(int)
+							_act_on = np.array([not bool(a.status) for a in _wa], dtype=bool)
+							_hit = _combined[np.arange(len(_pref)), _pref] == 0
+							self.cbf_eval.intervention_step(int((_hit & _act_on).sum()), int(_act_on.sum()))
 						available_actions = _combined
 						if getattr(self, "cbf_eval", None) is not None:
 							self.cbf_eval.filter_step(int(_no_safe[0].sum()),
