@@ -1,4 +1,4 @@
-# Constrained training - status (Sun 29 Nov 2026 23:17 server time)
+# Constrained training - status (Mon 30 Nov 2026 05:18 server time)
 
 Phase: **evaluation (254 runs)**. Started Sat 28 Nov 23:17. Stages [10, 15, 20], 1000000 steps per stage (~312 updates), 16 workers, episodes 200 s, PPO epochs 4.
 
