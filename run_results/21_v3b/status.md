@@ -1,17 +1,17 @@
-# Constrained training - status (Fri 04 Dec 2026 04:48 server time)
+# Constrained training - status (Fri 04 Dec 2026 10:48 server time)
 
 Phase: **training**. Started Wed 02 Dec 10:47. Stages [10, 15, 20], 1000000 steps per stage (~312 updates), 16 workers, episodes 200 s, PPO epochs 4.
 
 | Arm | Seed | Stage | Updates in stage | Warm-up | J sep (budget, lambda) | J corr (budget, lambda) | Fallback | KL | State |
 |---|---|---|---|---|---|---|---|---|---|
-| lag_orig3 | 7 | 20 | 134/312 | 0 | 0.062 (0.087, 6.91) | 0.04 (0.10, 3.00) | 0.000 | 0.0875 | training (attempt 1) |
-| lag_orig3 | 8 | 20 | 137/312 | 0 | 0.069 (0.087, 7.69) | 0.01 (0.10, 2.42) | 0.000 | 0.0820 | training (attempt 1) |
-| lag_orig3 | 9 | 20 | 127/312 | 0 | 0.087 (0.087, 7.23) | 0.07 (0.10, 3.00) | 0.000 | 0.1231 | training (attempt 1) |
-| lag_orig3 | 10 | 20 | 115/312 | 0 | 0.094 (0.087, 8.62) | 0.37 (0.10, 3.00) | 0.000 | 0.1232 | training (attempt 1) |
-| lag_teach3 | 7 | 20 | 85/312 | 0 | 0.050 (0.087, 0.00) | 0.07 (0.10, 3.00) | 0.000 | 0.0125 | training (attempt 1) |
-| lag_teach3 | 8 | 20 | 88/312 | 0 | 0.050 (0.087, 0.00) | 0.35 (0.10, 3.00) | 0.000 | 0.0161 | training (attempt 1) |
-| lag_teach3 | 9 | 20 | 90/312 | 0 | 0.013 (0.087, 0.00) | 0.30 (0.10, 3.00) | 0.000 | 0.0166 | training (attempt 1) |
-| lag_teach3 | 10 | 20 | 96/312 | 0 | 0.144 (0.087, 0.41) | 0.55 (0.10, 3.00) | 0.000 | 0.0184 | training (attempt 1) |
+| lag_orig3 | 7 | 20 | 201/312 | 0 | 0.119 (0.087, 7.69) | 0.87 (0.10, 3.00) | 0.000 | 0.1182 | training (attempt 1) |
+| lag_orig3 | 8 | 20 | 205/312 | 0 | 0.119 (0.087, 9.07) | 0.07 (0.10, 3.00) | 0.000 | 0.0834 | training (attempt 1) |
+| lag_orig3 | 9 | 20 | 195/312 | 0 | 0.206 (0.087, 9.14) | 0.44 (0.10, 3.00) | 0.000 | 0.1472 | training (attempt 1) |
+| lag_orig3 | 10 | 20 | 183/312 | 0 | 0.019 (0.087, 7.77) | 0.38 (0.10, 3.00) | 0.000 | 0.1275 | training (attempt 1) |
+| lag_teach3 | 7 | 20 | 140/312 | 0 | 0.025 (0.087, 0.00) | 0.41 (0.10, 3.00) | 0.000 | 0.0156 | training (attempt 1) |
+| lag_teach3 | 8 | 20 | 144/312 | 0 | 0.025 (0.087, 0.00) | 0.04 (0.10, 3.00) | 0.000 | 0.0219 | training (attempt 1) |
+| lag_teach3 | 9 | 20 | 145/312 | 0 | 0.000 (0.087, 0.00) | 0.32 (0.10, 3.00) | 0.000 | 0.0188 | training (attempt 1) |
+| lag_teach3 | 10 | 20 | 153/312 | 0 | 0.019 (0.087, 0.00) | 0.16 (0.10, 3.00) | 0.000 | 0.0190 | training (attempt 1) |
 
 Failures: {}
 
