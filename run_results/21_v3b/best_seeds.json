@@ -1,0 +1,152 @@
+{
+ "lag_orig3": [
+  3,
+  [
+   {
+    "seed": 3,
+    "matches": true,
+    "success_guard": true,
+    "losses": 0.0,
+    "success": 99.964
+   },
+   {
+    "seed": 6,
+    "matches": false,
+    "success_guard": true,
+    "losses": 0.00165,
+    "success": 99.88499999999999
+   },
+   {
+    "seed": 10,
+    "matches": false,
+    "success_guard": true,
+    "losses": 0.048299999999999996,
+    "success": 99.953
+   },
+   {
+    "seed": 1,
+    "matches": false,
+    "success_guard": true,
+    "losses": 0.0583,
+    "success": 99.616
+   },
+   {
+    "seed": 7,
+    "matches": false,
+    "success_guard": true,
+    "losses": 0.2,
+    "success": 99.8985
+   },
+   {
+    "seed": 9,
+    "matches": false,
+    "success_guard": true,
+    "losses": 0.22005,
+    "success": 99.526
+   },
+   {
+    "seed": 5,
+    "matches": false,
+    "success_guard": true,
+    "losses": 1.7092000000000003,
+    "success": 99.73299999999999
+   },
+   {
+    "seed": 4,
+    "matches": false,
+    "success_guard": false,
+    "losses": 0.67245,
+    "success": 98.2775
+   },
+   {
+    "seed": 8,
+    "matches": false,
+    "success_guard": false,
+    "losses": 1.68245,
+    "success": 99.09049999999999
+   },
+   {
+    "seed": 2,
+    "matches": false,
+    "success_guard": false,
+    "losses": 9.24495,
+    "success": 86.73749999999998
+   }
+  ]
+ ],
+ "lag_teach3": [
+  9,
+  [
+   {
+    "seed": 9,
+    "matches": false,
+    "success_guard": true,
+    "losses": 0.01335,
+    "success": 99.425
+   },
+   {
+    "seed": 7,
+    "matches": false,
+    "success_guard": true,
+    "losses": 0.0767,
+    "success": 99.35
+   },
+   {
+    "seed": 3,
+    "matches": false,
+    "success_guard": false,
+    "losses": 0.01,
+    "success": 99.4
+   },
+   {
+    "seed": 5,
+    "matches": false,
+    "success_guard": false,
+    "losses": 0.03165,
+    "success": 99.0715
+   },
+   {
+    "seed": 10,
+    "matches": false,
+    "success_guard": false,
+    "losses": 0.0383,
+    "success": 99.0115
+   },
+   {
+    "seed": 1,
+    "matches": false,
+    "success_guard": false,
+    "losses": 0.05669999999999999,
+    "success": 98.91099999999999
+   },
+   {
+    "seed": 4,
+    "matches": false,
+    "success_guard": false,
+    "losses": 0.05835,
+    "success": 99.14700000000002
+   },
+   {
+    "seed": 8,
+    "matches": false,
+    "success_guard": false,
+    "losses": 0.058399999999999994,
+    "success": 98.639
+   },
+   {
+    "seed": 6,
+    "matches": false,
+    "success_guard": false,
+    "losses": 0.08170000000000002,
+    "success": 98.1485
+   },
+   {
+    "seed": 2,
+    "matches": false,
+    "success_guard": false,
+    "losses": 0.1683,
+    "success": 99.042
+   }
+  ]
+ ]
+}
