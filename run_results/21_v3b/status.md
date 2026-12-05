@@ -1,6 +1,6 @@
-# Constrained training - status (Sat 05 Dec 2026 22:48 server time)
+# Constrained training - status (Sat 05 Dec 2026 23:46 server time)
 
-Phase: **evaluation (60 runs)**. Started Wed 02 Dec 10:47. Stages [10, 15, 20], 1000000 steps per stage (~312 updates), 16 workers, episodes 200 s, PPO epochs 4.
+Phase: **DONE**. Started Wed 02 Dec 10:47. Stages [10, 15, 20], 1000000 steps per stage (~312 updates), 16 workers, episodes 200 s, PPO epochs 4.
 
 | Arm | Seed | Stage | Updates in stage | Warm-up | J sep (budget, lambda) | J corr (budget, lambda) | Fallback | KL | State |
 |---|---|---|---|---|---|---|---|---|---|
@@ -15,4 +15,4 @@ Phase: **evaluation (60 runs)**. Started Wed 02 Dec 10:47. Stages [10, 15, 20], 
 
 Failures: {}
 
-
+Evaluation: 1224 result files filed in run_results/21_v3b; failed evaluation runs: 0.
