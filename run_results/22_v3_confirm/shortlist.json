@@ -1,0 +1,258 @@
+{
+ "lag_orig3": {
+  "shortlist": [
+   3,
+   10
+  ],
+  "table": [
+   {
+    "seed": 3,
+    "level": 0,
+    "core_los": 0.0,
+    "core_succ": 99.964,
+    "new_los": 8.741666666666667,
+    "new_succ": 96.68499999999999,
+    "dense_los": 14.253333333333336,
+    "dense_succ": 97.86733333333335,
+    "rank_losses": 1.0,
+    "rank_success": 1.0
+   },
+   {
+    "seed": 10,
+    "level": 1,
+    "core_los": 0.048299999999999996,
+    "core_succ": 99.953,
+    "new_los": 10.141666666666667,
+    "new_succ": 98.46500000000002,
+    "dense_los": 18.263333333333332,
+    "dense_succ": 98.58999999999997,
+    "rank_losses": 1.0,
+    "rank_success": 2.5
+   },
+   {
+    "seed": 6,
+    "level": 1,
+    "core_los": 0.00165,
+    "core_succ": 99.88499999999999,
+    "new_los": 13.933333333333335,
+    "new_succ": 99.33333333333333,
+    "dense_los": 30.81,
+    "dense_succ": 98.28800000000001,
+    "rank_losses": 2.5,
+    "rank_success": 2.5
+   },
+   {
+    "seed": 1,
+    "level": 1,
+    "core_los": 0.0583,
+    "core_succ": 99.616,
+    "new_los": 17.2555,
+    "new_succ": 96.38833333333334,
+    "dense_los": 46.73000000000001,
+    "dense_succ": 89.64933333333335,
+    "rank_losses": 4.0,
+    "rank_success": 5.5
+   },
+   {
+    "seed": 9,
+    "level": 1,
+    "core_los": 0.22005,
+    "core_succ": 99.526,
+    "new_los": 12.169333333333334,
+    "new_succ": 91.59333333333332,
+    "dense_los": 265.14000000000004,
+    "dense_succ": 93.47333333333333,
+    "rank_losses": 4.0,
+    "rank_success": 5.5
+   },
+   {
+    "seed": 5,
+    "level": 1,
+    "core_los": 1.7092000000000003,
+    "core_succ": 99.73299999999999,
+    "new_los": 16.3915,
+    "new_succ": 99.66666666666667,
+    "dense_los": 83.65333333333334,
+    "dense_succ": 98.134,
+    "rank_losses": 4.5,
+    "rank_success": 2.5
+   },
+   {
+    "seed": 7,
+    "level": 1,
+    "core_los": 0.2,
+    "core_succ": 99.8985,
+    "new_los": 38.103,
+    "new_succ": 97.27833333333332,
+    "dense_los": 59.96666666666667,
+    "dense_succ": 99.88266666666667,
+    "rank_losses": 5.0,
+    "rank_success": 2.5
+   },
+   {
+    "seed": 8,
+    "level": 2,
+    "core_los": 1.68245,
+    "core_succ": 99.09049999999999,
+    "new_los": 19.1555,
+    "new_succ": 92.72333333333334,
+    "dense_los": 36.849999999999994,
+    "dense_succ": 98.67933333333333,
+    "rank_losses": 1.0,
+    "rank_success": 1.5
+   },
+   {
+    "seed": 4,
+    "level": 2,
+    "core_los": 0.67245,
+    "core_succ": 98.2775,
+    "new_los": 27.880499999999998,
+    "new_succ": 93.5,
+    "dense_los": 74.84333333333333,
+    "dense_succ": 67.966,
+    "rank_losses": 2.0,
+    "rank_success": 1.5
+   },
+   {
+    "seed": 2,
+    "level": 2,
+    "core_los": 9.24495,
+    "core_succ": 86.73749999999998,
+    "new_los": 68.96383333333334,
+    "new_succ": 82.55666666666666,
+    "dense_los": 330.0466666666667,
+    "dense_succ": 64.45800000000001,
+    "rank_losses": 3.0,
+    "rank_success": 3.0
+   }
+  ]
+ },
+ "lag_teach3": {
+  "shortlist": [
+   7,
+   9
+  ],
+  "table": [
+   {
+    "seed": 7,
+    "level": 1,
+    "core_los": 0.0767,
+    "core_succ": 99.35,
+    "new_los": 2.8193333333333332,
+    "new_succ": 92.165,
+    "dense_los": 18.813333333333336,
+    "dense_succ": 93.54666666666665,
+    "rank_losses": 1.0,
+    "rank_success": 1.5
+   },
+   {
+    "seed": 9,
+    "level": 1,
+    "core_los": 0.01335,
+    "core_succ": 99.425,
+    "new_los": 4.577833333333333,
+    "new_succ": 94.07333333333334,
+    "dense_los": 23.386666666666663,
+    "dense_succ": 93.20066666666666,
+    "rank_losses": 2.0,
+    "rank_success": 1.5
+   },
+   {
+    "seed": 3,
+    "level": 2,
+    "core_los": 0.01,
+    "core_succ": 99.4,
+    "new_los": 2.577666666666667,
+    "new_succ": 95.13,
+    "dense_los": 19.299999999999997,
+    "dense_succ": 95.558,
+    "rank_losses": 1.0,
+    "rank_success": 1.5
+   },
+   {
+    "seed": 6,
+    "level": 2,
+    "core_los": 0.08170000000000002,
+    "core_succ": 98.1485,
+    "new_los": 4.1194999999999995,
+    "new_succ": 91.29666666666667,
+    "dense_los": 37.35333333333333,
+    "dense_succ": 92.43533333333335,
+    "rank_losses": 2.5,
+    "rank_success": 4.5
+   },
+   {
+    "seed": 5,
+    "level": 2,
+    "core_los": 0.03165,
+    "core_succ": 99.0715,
+    "new_los": 3.5026666666666664,
+    "new_succ": 95.40666666666668,
+    "dense_los": 93.94333333333333,
+    "dense_succ": 92.83800000000002,
+    "rank_losses": 3.5,
+    "rank_success": 1.5
+   },
+   {
+    "seed": 10,
+    "level": 2,
+    "core_los": 0.0383,
+    "core_succ": 99.0115,
+    "new_los": 4.461166666666666,
+    "new_succ": 93.37166666666666,
+    "dense_los": 53.28666666666666,
+    "dense_succ": 91.33333333333333,
+    "rank_losses": 3.5,
+    "rank_success": 3.5
+   },
+   {
+    "seed": 1,
+    "level": 2,
+    "core_los": 0.05669999999999999,
+    "core_succ": 98.91099999999999,
+    "new_los": 4.827833333333333,
+    "new_succ": 92.22333333333334,
+    "dense_los": 80.15333333333332,
+    "dense_succ": 74.79133333333334,
+    "rank_losses": 5.0,
+    "rank_success": 6.5
+   },
+   {
+    "seed": 4,
+    "level": 2,
+    "core_los": 0.05835,
+    "core_succ": 99.14700000000002,
+    "new_los": 4.730666666666667,
+    "new_succ": 92.75999999999999,
+    "dense_los": 274.65333333333336,
+    "dense_succ": 80.236,
+    "rank_losses": 6.5,
+    "rank_success": 5.5
+   },
+   {
+    "seed": 8,
+    "level": 2,
+    "core_los": 0.058399999999999994,
+    "core_succ": 98.639,
+    "new_los": 5.1445,
+    "new_succ": 90.00166666666667,
+    "dense_los": 98.66999999999999,
+    "dense_succ": 90.00266666666667,
+    "rank_losses": 6.5,
+    "rank_success": 6.0
+   },
+   {
+    "seed": 2,
+    "level": 2,
+    "core_los": 0.1683,
+    "core_succ": 99.042,
+    "new_los": 13.605666666666664,
+    "new_succ": 89.945,
+    "dense_los": 107.70333333333335,
+    "dense_succ": 86.54933333333334,
+    "rank_losses": 7.5,
+    "rank_success": 7.0
+   }
+  ]
+ }
+}
