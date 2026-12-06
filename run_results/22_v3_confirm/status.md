@@ -1,4 +1,4 @@
-# v3 confirmation evaluation - status (Sun 06 Dec 2026 04:02 server time)
+# v3 confirmation evaluation - status (Sun 06 Dec 2026 08:02 server time)
 
 Phase: **evaluation**. Started Thu 03 Dec 20:02. Evaluation seed 11, 100 episodes per run, 20 workers. Pre-registration: v3 Amendments 1-2.
 
