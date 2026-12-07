@@ -6,3 +6,8 @@ NS_CFF_tanh,original,vertiport,100,100,1040.6,0
 CFA_tanh,original,merge,100,100,1111.9,0
 CFA_tanh,lagorig3,mergeseq,100,100,1162.8,0
 CFA_tanh,lagorig3,merge,100,100,1188.9,0
+CFF_tanh,original,merge,100,100,1260.4,0
+CFA_tanh,original,mergeseq,100,100,1282.7,0
+CFF_tanh,lagorig3,merge,100,100,1377.3,0
+NS_CFA_tanh,lagorig3,ladder,100,100,1409.6,0
+CFF_tanh,original,mergeseq,100,100,1438.8,0
