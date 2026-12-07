@@ -22,3 +22,7 @@ CFF_tanh,lagorig3,mergeseq,100,100,1360.5,0
 CFF_tanh,original,single,100,100,2052.5,0
 CFF_tanh,lagorig3,single,100,100,2157.8,0
 NS_CFA_tanh,lagorig3,ladder,100,100,1227.0,0
+NS_CFA_tanh,lagorig3,vertiport,100,100,1449.3,0
+NS_CFF_tanh,lagorig3,vertiport,100,100,1436.3,0
+NS_CFF_tanh,lagorig3,ladder,100,100,1378.0,0
+NS_CFF_tanh,lagorig3,river,100,100,1017.8,0
