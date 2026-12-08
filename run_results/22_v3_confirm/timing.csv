@@ -26,3 +26,6 @@ NS_CFA_tanh,lagorig3,vertiport,100,100,1449.3,0
 NS_CFF_tanh,lagorig3,vertiport,100,100,1436.3,0
 NS_CFF_tanh,lagorig3,ladder,100,100,1378.0,0
 NS_CFF_tanh,lagorig3,river,100,100,1017.8,0
+CFA_tanh,lagorig3,merge,100,100,1454.9,0
+CFA_tanh,lagorig3,mergeseq,100,100,1328.3,0
+CFF_tanh,lagorig3,merge,100,100,1469.5,0
