@@ -43,3 +43,10 @@ NS_CFF_tanh,lagteach3,river,100,100,983.0,0
 NS_CFA_tanh,original,vertiport,80,100,296.8,0
 NS_CFA_tanh,original,ladder,80,100,216.5,0
 CFF_tanh,lagteach3,single,100,100,1751.1,0
+CFF_tanh,lagteach3,mergeseq,100,100,1268.6,0
+CFF_tanh,lagorig3,single,100,100,2373.4,0
+NS_CFA_tanh,lagteach3,ladder,100,100,1073.7,0
+NS_CFA_tanh,lagteach3,vertiport,100,100,1219.2,0
+NS_CFF_tanh,original,ladder,80,100,450.6,0
+NS_CFF_tanh,original,vertiport,80,100,481.8,0
+NS_CFF_tanh,lagteach3,vertiport,100,100,1276.9,0
