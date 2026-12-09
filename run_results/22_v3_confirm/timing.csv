@@ -71,3 +71,7 @@ NS_CFF_tanh,lagorig3,vertiport,80,100,778.3,0
 NS_CFF_tanh,lagorig3,river,80,100,390.7,0
 CFA_tanh,lagteach3,single,100,100,1798.0,0
 CFA_tanh,lagorig3,mergeseq,80,100,477.6,0
+CFF_tanh,lagorig3,merge,80,100,567.0,0
+CFA_tanh,lagorig3,single,80,100,816.2,0
+NS_CFA_tanh,lagorig3,vertiport,80,100,565.9,0
+CFF_tanh,lagorig3,mergeseq,80,100,635.9,0
