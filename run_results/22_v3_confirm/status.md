@@ -1,12 +1,12 @@
-# v3 confirmation evaluation - status (Wed 09 Dec 2026 00:03 server time)
+# v3 confirmation evaluation - status (Wed 09 Dec 2026 04:03 server time)
 
 Phase: **evaluation**. Started Thu 03 Dec 20:02. Evaluation seed 11, 100 episodes per run, 20 workers. Pre-registration: v3 Amendments 1-2.
 
-Runs finished: 62 / 565; failed: 0.
+Runs finished: 72 / 565; failed: 0.
 
 | Arm | Shortlisted seeds |
 |---|---|
 | lag_orig3 | 3, 10 |
 | lag_teach3 | 7, 9 |
 
-Mean wall time per finished run so far: 1220.7 min (longest runs go first, so this falls).
+Mean wall time per finished run so far: 1170.2 min (longest runs go first, so this falls).
