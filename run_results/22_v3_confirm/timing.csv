@@ -84,3 +84,7 @@ CFF_tanh,lagteach3,single,100,100,2187.5,0
 CFA_tanh,lagorig3,merge,80,100,689.2,0
 CFA_tanh,lagorig3,mergeseq,80,100,738.5,0
 CFF_tanh,lagorig3,merge,80,100,832.7,0
+NS_CFA_tanh,lagteach3,vertiport,80,100,896.0,0
+CFF_tanh,lagorig3,mergeseq,80,100,934.4,0
+NS_CFA_tanh,lagteach3,ladder,80,100,864.6,0
+CFA_tanh,lagteach3,merge,80,100,825.8,0
