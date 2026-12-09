@@ -1,7 +1,7 @@
-# CBF eval result [CFF_tanh]  2026-12-08 07:10:11.592598
+# CBF eval result [CFF_tanh]  2026-12-08 20:35:46.813189
 # FILTERED SYSTEM  (computed inside the original render() loop)
 # N=100  episodes=100  seed=11  scenario=three_phase_graph_merge
-# config: episode_length=1350  cbf_neighbour_model=route_map  cbf_horizon=3  cbf_alpha=1.0  cbf_eps=0.0  cbf_fallback=least_unsafe  cbf_adaptive=False  cbf_alpha_max=2.0  cbf_sense_range=None  cbf_heading_gate=0.6  cbf_adaptive_horizon=False  cbf_h_min=1  cbf_gap_guard=False  cbf_ignore_parked=True  cbf_sep_scale=1.2  cbf_horizon_out=0  cbf_no_barrier=True  cbf_route_turn_limit=0.0  cbf_route_lookahead=0.2  cbf_route_variant=fix  cbf_parked_rule=flag  use_ReLU=False  model_dir=model_weights_lag/lag_teach3/seed7  commit=bd44dd0b
+# config: episode_length=1350  cbf_neighbour_model=route_map  cbf_horizon=3  cbf_alpha=1.0  cbf_eps=0.0  cbf_fallback=least_unsafe  cbf_adaptive=False  cbf_alpha_max=2.0  cbf_sense_range=None  cbf_heading_gate=0.6  cbf_adaptive_horizon=False  cbf_h_min=1  cbf_gap_guard=False  cbf_ignore_parked=True  cbf_sep_scale=1.2  cbf_horizon_out=0  cbf_no_barrier=True  cbf_route_turn_limit=0.0  cbf_route_lookahead=0.2  cbf_route_variant=fix  cbf_parked_rule=flag  use_ReLU=False  model_dir=model_weights_lag/lag_teach3/seed9  commit=519fe98b
 # collisions = losses of separation (LoS): agent-pair-steps within 0.1524 km (500 ft), per episode
 
 ==============================================================
@@ -9,26 +9,26 @@ CBF EVAL RESULT [CFF_tanh] - FILTERED SYSTEM  (N=100, episodes=100, seed=11)
   filter: neighbour=route_map, alpha=1.0, horizon=3, fallback=least_unsafe
 ==============================================================
 metric                                   value
-collisions (LoS)                         0.030
-  collisions cross-check                 0.030
-mean success rate                       98.84%
-corridor conformance                    99.72%
-collision-free episodes                  99.0%
-min separation (km)                      0.038
-mean closest approach (km)               0.224
-max intrusion depth (km)                 0.001
-integrated intrusion (km.st)             0.002
-near-miss rate %                          0.02
+collisions (LoS)                         0.000
+  collisions cross-check                 0.000
+mean success rate                       98.38%
+corridor conformance                    99.84%
+collision-free episodes                 100.0%
+min separation (km)                      0.191
+mean closest approach (km)               0.239
+max intrusion depth (km)                 0.000
+integrated intrusion (km.st)             0.000
+near-miss rate %                          0.01
 spacing violations %                      0.00
-throughput (agents/min)                  5.132
-completion time (s)                    1180.90
+throughput (agents/min)                  4.778
+completion time (s)                    1263.39
 
 IN- vs OUTSIDE-CORRIDOR  (in-corridor = either aircraft inside its tube; in + out = total)
-collisions in corridor                   0.010
-collisions outside corridor              0.020
-max intrusion in (km)                    0.001
-max intrusion out (km)                   0.001
+collisions in corridor                   0.000
+collisions outside corridor              0.000
+max intrusion in (km)                    0.000
+max intrusion out (km)                   0.000
 
-no-safe-action rate    : 0.00%  (of 12171000 agent-steps)
-avg primitives blocked : 0.03 / 25 per step
-filter intervention rate : 0.038%  (policy's own move blocked; of 5795324 active agent-steps)
+no-safe-action rate    : 0.00%  (of 12898900 agent-steps)
+avg primitives blocked : 0.01 / 25 per step
+filter intervention rate : 0.011%  (policy's own move blocked; of 5903963 active agent-steps)
