@@ -28,6 +28,7 @@ Metric definitions (consistent with the project's metric-caveats doc):
 """
 
 import datetime
+import os
 import numpy as np
 
 
@@ -324,6 +325,14 @@ class CBFEvalCollector:
         for ln in self._lines(all_args, s):
             print(ln)
         out_path = result_filename(all_args, self.filtered)
+        # [ES] added 9 Dec 2026: never overwrite an existing result. Two runs that differ only in
+        # model_dir (e.g. two training seeds with the same policy slug) used to get the same file
+        # name and the later one replaced the earlier; now the later one gets a _2, _3, ... suffix.
+        if os.path.exists(out_path):
+            _k = 2
+            while os.path.exists(f"{out_path[:-4]}_{_k}.txt"):
+                _k += 1
+            out_path = f"{out_path[:-4]}_{_k}.txt"
         with open(out_path, "w", encoding="utf-8") as f:
             f.write(f"# CBF eval result [{getattr(all_args,'eval_tag','eval')}]  "
                     f"{datetime.datetime.now()}\n")
