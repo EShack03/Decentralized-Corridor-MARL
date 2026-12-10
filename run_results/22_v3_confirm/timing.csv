@@ -110,3 +110,4 @@ NS_CFF_tanh,lagteach3,vertiport,80,100,1154.2,0
 CFF_tanh,original,merge,60,100,360.4,0
 CFA_tanh,original,mergeseq,60,100,350.5,0
 CFA_tanh,lagteach3,merge,80,100,856.2,0
+CFA_tanh,original,single,60,100,474.8,0
