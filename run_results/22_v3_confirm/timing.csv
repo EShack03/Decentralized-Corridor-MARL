@@ -148,3 +148,6 @@ CFF_tanh,lagorig3,single,60,100,542.8,0
 NS_CFF_tanh,lagteach3,river,60,100,231.3,0
 NS_CFF_tanh,lagteach3,ladder,60,100,415.2,0
 CFA_tanh,lagteach3,mergeseq,60,100,327.4,0
+CFF_tanh,lagteach3,merge,60,100,358.6,0
+CFA_tanh,lagteach3,single,60,100,418.0,0
+CFA_tanh,original,seq,30,100,59.1,0
