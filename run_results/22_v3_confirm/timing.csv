@@ -94,3 +94,12 @@ CFF_tanh,lagteach3,merge,80,100,943.3,0
 CFA_tanh,lagorig3,single,80,100,1400.5,0
 CFA_tanh,lagteach3,single,80,100,1161.2,0
 NS_CFF_tanh,lagteach3,river,80,100,777.1,0
+CFA_tanh,lagteach3,mergeseq,80,100,913.4,0
+CFF_tanh,lagorig3,single,80,100,1468.2,0
+NS_CFA_tanh,original,vertiport,60,100,240.9,0
+NS_CFA_tanh,original,ladder,60,100,161.5,0
+NS_CFF_tanh,original,vertiport,60,100,314.8,0
+CFF_tanh,lagteach3,single,80,100,1344.8,0
+CFF_tanh,lagteach3,mergeseq,80,100,1070.9,0
+NS_CFF_tanh,original,ladder,60,100,244.0,0
+NS_CFA_tanh,lagteach3,ladder,80,100,965.4,0
