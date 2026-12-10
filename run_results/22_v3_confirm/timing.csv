@@ -121,3 +121,5 @@ NS_CFF_tanh,original,river,60,100,419.8,0
 NS_CFF_tanh,lagorig3,ladder,60,100,381.4,0
 CFA_tanh,lagorig3,merge,60,100,278.7,0
 NS_CFF_tanh,lagorig3,vertiport,60,100,461.0,0
+NS_CFF_tanh,lagorig3,river,60,100,244.2,0
+CFF_tanh,lagteach3,mergeseq,80,100,989.2,0
