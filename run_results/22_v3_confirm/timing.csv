@@ -138,3 +138,13 @@ CFF_tanh,lagteach3,single,80,100,1496.5,0
 NS_CFF_tanh,lagorig3,vertiport,60,100,390.5,0
 NS_CFF_tanh,lagorig3,river,60,100,237.3,0
 CFF_tanh,lagorig3,merge,60,100,328.6,0
+CFA_tanh,lagorig3,mergeseq,60,100,320.9,0
+CFF_tanh,lagorig3,mergeseq,60,100,394.6,0
+NS_CFA_tanh,lagteach3,vertiport,60,100,367.1,0
+NS_CFA_tanh,lagteach3,ladder,60,100,325.6,0
+CFA_tanh,lagorig3,single,60,100,501.9,0
+CFA_tanh,lagteach3,merge,60,100,306.2,0
+CFF_tanh,lagorig3,single,60,100,542.8,0
+NS_CFF_tanh,lagteach3,river,60,100,231.3,0
+NS_CFF_tanh,lagteach3,ladder,60,100,415.2,0
+CFA_tanh,lagteach3,mergeseq,60,100,327.4,0
