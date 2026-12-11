@@ -200,3 +200,11 @@ CFF_tanh,lagorig3,merge,30,100,59.5,0
 NS_CFF_tanh,lagorig3,unbal,30,100,48.8,0
 CFA_tanh,lagteach3,mergeseq,60,100,331.4,0
 NS_CFA_tanh,lagorig3,vertiport,30,100,58.1,0
+NS_CFF_tanh,lagorig3,river,30,100,40.8,0
+CFF_tanh,lagorig3,single,30,100,72.8,0
+CFF_tanh,lagorig3,mergeseq,30,100,65.0,0
+NS_CFA_tanh,lagorig3,ladder,30,100,43.3,0
+NS_CFA_tanh,lagorig3,triple,30,100,48.8,0
+NS_CFA_tanh,lagorig3,branch,30,100,38.2,0
+NS_CFF_tanh,lagorig3,vertiport,30,100,77.9,0
+NS_CFF_tanh,lagorig3,triple,30,100,53.0,0
