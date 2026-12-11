@@ -278,3 +278,15 @@ CFS_tanh,lagteach3,seq,30,100,65.8,0
 NS_CFS_tanh,lagteach3,unbal,30,100,54.5,0
 NS_CFF_tanh,lagteach3,ladder,30,100,74.3,0
 CFS_tanh,lagteach3,merge,30,100,63.8,0
+NS_CFS_tanh,lagteach3,branch,30,100,65.6,0
+CFA_tanh,lagteach3,seq,30,100,53.9,0
+NS_CFS_tanh,lagteach3,triple,30,100,76.1,0
+CFS_tanh,lagteach3,single,30,100,87.2,0
+CFA_tanh,lagteach3,single,30,100,55.6,0
+CFA_tanh,lagteach3,mergeseq,30,100,46.6,0
+CFA_tanh,lagteach3,merge,30,100,51.1,0
+NS_CFA_tanh,lagteach3,river,30,100,23.5,0
+CFS_tanh,lagteach3,mergeseq,30,100,84.5,0
+NS_CFS_tanh,lagteach3,ladder,30,100,76.9,0
+NS_CFS_tanh,lagteach3,vertiport,30,100,84.2,0
+CFF_tanh,lagteach3,merge,30,100,54.3,0
