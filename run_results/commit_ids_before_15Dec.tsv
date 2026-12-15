@@ -1,0 +1,227 @@
+# Commit ids from before 15 Dec 2026 (as recorded in result files: commit=<old>) and the same commit in the
+# current history (the repository history was rewritten on 15 Dec 2026; the files at each commit are unchanged except
+# for a folder name removed from two comments and one status line).
+old	new	old_full	new_full	date	subject
+7aacba71	88c76715	7aacba71de765f1090062d4dc75d5d68cd2d14c9	88c7671519f2f8be4e4ba09a7605422f724c4f7d	2026-11-02	repro.py --policy: run a phase with another policy (e.g. original policy under the adaptive filter)
+a3e609e9	69aa36b3	a3e609e96a08af3296b6cd49b3ec0d008f4af5df	69aa36b3f9f5b4159355da9338b460a6b3d1d45b	2026-11-02	repro.py --barrier_off (tag _nobar); unique parallel log names; file _ip/_nobar results
+ed6737be	c117b0b0	ed6737be6dfe25e77840a426ee8cd97ccb98ba62	c117b0b0c3dbface94f26cb4aaf930309e300047	2026-11-02	Ablation flags for the 10-15 Nov batch: --sep_scale; tag suffixes for alpha_max / sense_range / sep_scale
+f9ca9d9c	3ca90ab9	f9ca9d9c2ae9f6715296f37a2951eae2ea71c17d	3ca90ab95e4273c1e8c99ee465cc2ea38b904438	2026-11-02	Optional --ignore_parked: drop aircraft parked at their goal from the eval filter
+1ba09f35	8525e017	1ba09f355ba631bc31b61c3d7ee233eff2f56651	8525e017443a6f406beb95c74b4027a7fcee4271	2026-11-04	Failure-location traces: where do unsuccessful aircraft end up?
+ae97649c	364dca76	ae97649cdc794e00f6471d052461b5cdc2b14aaa	364dca7632f00773a0a8fe35a009770eb2f31e12	2026-11-05	trace_where.py: where along the corridor failing aircraft leave or cut in
+0c838883	28ad3dd2	0c8388836a6ca57ce1f6cc1032af1f5d74df870d	28ad3dd2d60c19792ccddcc0410c54303b358429	2026-11-07	File results to 7 Nov and update results index
+1089ef1e	66555a35	1089ef1ee7ac40e6218827f5ff2e17da0c96930e	66555a35b2036dae9240b857bc4a0dad1a937493	2026-11-07	Results archive: index of every result, and repro.py skips runs already done
+79969ed3	9203e615	79969ed39c2dcea3333442f2bfc2d9d24a35a23a	9203e615676f98662234a1bd7598e2fb526e93c4	2026-11-07	Constrained fine-tuning: MAPPO-Lagrangian (PID) and fixed-penalty MAPPO
+11a948c7	d90c98d3	11a948c74a086ba820d8fa649f068c5eea97f897	d90c98d329948052b14fa755e25fb80bd105babf	2026-11-08	Tanh results
+1be3a94e	4868d636	1be3a94e0a2c15ded4e23a151fae15b6674ac3a7	4868d6365b5d235d0497d606d5ca45b756fcf3ec	2026-11-08	Evaluate the original policy with Tanh activations (--tanh)
+6e48c36f	4e24f669	6e48c36feebbbdc452dad1539566188e160591d8	4e24f669d3efe12eed98ab9aab107e96df547d62	2026-11-08	Server batch 7 Nov results
+e91dcf13	e13f3323	e91dcf13d09e609e9ff0a498463ebd91a067d332	e13f3323ecadc39a2690b0a6f0ada66609d75557	2026-11-08	Fix GradScaler in constrained trainer (warm-up and CPU runs on a CUDA machine)
+ef69bea2	e2fad7c6	ef69bea2eb42e1898ade077daa40e303bf1a27a4	e2fad7c61dda1f88f738140d9f62103330f4069e	2026-11-08	Look-ahead 4-6 s results
+3daf316a	77ffa7a2	3daf316a2f6020d1253438ab4a7ed2f8c79a4ad9	77ffa7a26166fd46ee38dae216e136d16b84aad8	2026-11-09	Optional longer look-ahead outside the corridor (--cbf_horizon_out, default off)
+a12a4076	228bb8a3	a12a4076c01f6a42247701592bcbf6a85baac8b7	228bb8a39f47655e81508882b93678243e543750	2026-11-09	Barrier vs margin results
+b679960d	f354c1f2	b679960db9415fa54230d42da6ee7d6347652e63	f354c1f27489e8d244472b58aeb7e049f50d7fdc	2026-11-09	Stress, 7-8 s look-ahead results
+b6818e99	405b78d7	b6818e99e61e26c756838edd1289d480362e6d80	405b78d75f5df8a4f1cd3bc1182fa3843fc1492f	2026-11-09	Remove excluded scenario results
+7508988a	e9381b94	7508988ab88bf7c096f0dd46004774eea34ff91d	e9381b94f8bd222d7d6de1b250738b3e39b5b7be	2026-11-10	Optional route-aware neighbour prediction in the safety filter (--cbf_neighbour_model route)
+d3cfec3e	8b003425	d3cfec3e82af5a7f53ca4f58d971080f1da6120f	8b003425a0a9460ac2d93b164471cf3e94809773	2026-11-10	New corridor layouts: sequential with target at corridor 2's entrance, crossing, 180-degree merge, unbalanced merge, vertiport turnaround
+e182c3a5	20730ed2	e182c3a5f44b63202e1b15c82a634f5891538709	20730ed2bb0cd11873dd13480d8c71a46461150e	2026-11-10	Outside-corridor look-ahead results (partial, superseded filter)
+14398d89	78ba6fde	14398d897a3106d798d42260ee9b90b98a7350d4	78ba6fdeda9e09d4cce372301e346444c9dc0373	2026-11-11	Results: margin sweep
+165b0c63	d5ebe710	165b0c63f0e153b90405123513af3d522e734aa4	d5ebe710c0beb9234af3951aa2ac62ca36115d67	2026-11-11	Option to run the safety filter without the learned barrier (--cbf_no_barrier)
+192edc4e	a7950750	192edc4ee1c4c2ac7bd074311ecef222fe37b2c9	a795075078fb9ca9db7f0bc581c5293b378663d7	2026-11-11	Results: tie-break new layouts
+1db44d30	dbdf5834	1db44d30cb97abef7178fcadc21dbc16228d1843	dbdf5834c2e4a5b5bc2c4393ea775be78d51e200	2026-11-11	Results: route_map margins 1.0/1.4/1.5
+2fddff9d	295a0997	2fddff9de963cd1e8e41d4a42b11a9fa1898384a	295a09971ace254ca48f6f514e07eb98efa5c645	2026-11-11	Results: queue_newscen
+330deae1	9433a520	330deae10ffa20915ea260bea7417819a43386a0	9433a520799904fcec7fe456db8cd4f7ae9a6766	2026-11-11	Results: route variants at 1.4
+41819973	dd19af03	41819973bb6143373c4de5880c273b5c9d335cbc	dd19af03b3510a4ee284fa5d8f1cbd2f3d27f62c	2026-11-11	Results: queue_route
+479b3de9	45ea3f59	479b3de919b950905ca639e239b464cadfeeefa5	45ea3f598b311e4d4ee45e4bb3f6c8d679b38279	2026-11-11	Results: route_map
+56f08965	7669aba3	56f08965f90ec7a370c8cd7c4c47e92b6b371968	7669aba3916cdce23943a30c88c7ef22f773738e	2026-11-11	Final filter confirmation results (75 of 78)
+6708345a	475b6c4b	6708345aa52fdfcc0ea093b5c3b4587693ea5cb2	475b6c4b8b3c8f5d5a6dfdebadd5763fd8762c39	2026-11-11	Route prediction variants: final-corridor fix, goal-aware hybrid, goal pursuit (--cbf_route_variant)
+6992c5e9	8a923d1f	6992c5e9133ca3a36a7c7bbf44fa0086afdd8b64	8a923d1f981a369eef9d83fdca309a5d59e9ddb5	2026-11-11	Route prediction from sensing plus the corridor map only (--cbf_neighbour_model route_map)
+8a834cee	bbb363ba	8a834ceec60819ffb694824ab4c5f1947a784ba7	bbb363ba735ee2ef60297084e4c6e3e235453c4a	2026-11-11	Final filter confirmation results
+df23cd8c	6193b970	df23cd8cde4c2fb108bb87c03d82157158430e17	6193b97033e43cd929f7e9287032f8a93fd7e6d7	2026-11-11	Results: route variants fix/hybrid/goal
+e5b4d0b7	2191fca9	e5b4d0b798c590c76fa307a93e07f92c61f0b2f2	2191fca9a216c500a0259c25b22b33fc7ac8b3fe	2026-11-11	Optional turn-rate-limited route prediction (--cbf_route_turn_limit)
+05c913f5	14963355	05c913f5a609f96118f6bd59231fe769725f8099	14963355803b58b6c005c07dd2e4666ca9a0d991	2026-11-12	Results: fix margins 1.2/1.5
+1746ee02	fd4e33c3	1746ee028bcbed02f2bbc38d334d4ffbb50e3687	fd4e33c3163d1ce10402265d82c54a929aee080a	2026-11-12	Hide goal-landmark nodes from the policy's graph (sequential and single variants)
+18bb520a	0bf98d0f	18bb520ab202c325f2f5137212fedaa495e10e61	0bf98d0f120b84eb7a550101ec3139798d7f3010	2026-11-12	Results: parked
+3dce5eea	741f2d72	3dce5eea7e14d8a4ffb1f2b6acc9a14cfca69804	741f2d72511cd93b6e802891957a9ce47f33ca2b	2026-11-12	Map-only route inference: handle branching maps
+4885cfb0	7cbd3462	4885cfb034b68770802255970ee0f50d15717f53	7cbd34623eb70f4a1c218478e40a0683ce4dee5b	2026-11-12	Sensed parked-aircraft rule (--cbf_parked_rule sensed)
+5050afb8	e5cc9d94	5050afb81c13c0162687a82d444ad53a89a19525	e5cc9d942e02f82e814c6a62523b87cdd92f0e04	2026-11-12	Results: realistic
+904d6226	37be069d	904d6226022dac938bfffd4e338497ff6cb9fb54	37be069d1e32ea0ca23499573a17555a4d9c5b15	2026-11-12	Held-out realistic layouts: two-way river, triple merge, successive joins, branching trunk
+916a4425	2216bd37	916a4425f0496ebdd166e3975834343353f37120	2216bd3715d9fa691d1c3fb3b141683bc38bf7d0	2026-11-12	Sequential bend with vertiport settings in every combination (three_phase_graph_seqmix_*)
+c4238b6e	d6719c16	c4238b6e856748105558bea7b07f718652fe5fd9	d6719c16b4556f7c5c9ad82e855edc6ed4f483ee	2026-11-12	Results: scale
+f54c45c9	6c139c19	f54c45c92ab8971e35e3e9677aca5ff2eefe973b	6c139c191f8aef1121c920b55d8f11aa55469e02	2026-11-12	Results: sequential x vertiport settings
+f8e24ee6	dcd55d4e	f8e24ee6756de5092cae55a4503a9cf49c0e4ec1	dcd55d4e85599054de319ba67e6f37177d1df1aa	2026-11-12	Sequential variant with 400 m corridors (three_phase_graph_sequential_narrow)
+1e958f0b	ca9b0503	1e958f0b6d0e90bdb2716f22f21fcef73dc7d96e	ca9b05036dacf7d8af65d79294f6656942e2bb86	2026-11-13	Results: full rerun with hidden goal points
+59118856	f2adeb90	59118856171f14433ac7d0a3153e5504a7b03af3	f2adeb90a8ddc8dcbdbecc33cb43f6e1997b8354	2026-11-13	Hidden-goal versions of the factorial and entry-goal layouts (for the full rerun)
+5c6e2e91	14ea54db	5c6e2e9105cf7c644f58a531526aee07815faa3a	14ea54dbfe0858b50ad6020bb9ec3477ff775ba5	2026-11-13	Imperfect sensing of neighbours for the safety filter (robustness test)
+6b0bc812	9ea5789f	6b0bc81214ec3e3dfc30a22c5a9fb92a0b9727e5	9ea5789ff68624ea545906e74948528545ec6375	2026-11-13	Results: hidden goal points, single 5-25
+ba32a838	83f54347	ba32a838cbca38d71ab28b5e8e114b8d24d968f2	83f54347b3aa607322a1627ba84b99bbceb1889e	2026-11-13	Results: hidden goal points, margin sweep (sequential, single)
+2e0fcbac	1f0a50e1	2e0fcbac65511c90584daecfd2708c6ea10a85af	1f0a50e10f09417cddbe46e9563364f21a489ed9	2026-11-14	Receiver smoothing and latency compensation for the filter's neighbour data
+3c5484b1	7ef8063f	3c5484b1f40b53a1c9956237ac3f79140756fec3	7ef8063f3ba22c5ca8c023490f725f770d6c3431	2026-11-14	Results: final-filter sweeps
+6fcd772d	09f15737	6fcd772d91a0efabf530198eedccb842482de7ef	09f15737e8e3490c03b9ef61683f318d13763836	2026-11-14	Imperfect sensing for the policy's observations too (one picture shared with the filter)
+8971bbab	4d165515	8971bbaba3f38dc1ebf9c762607dfab8f6dcae15	4d16551557d91a8f9e7d6e1fc4fc765b805ea3f8	2026-11-14	Results: sensing mitigations
+c242e352	c24dc15c	c242e3529d9c8b18c1e332292313a9ff0c169ef0	c24dc15cdd007bb9685bbbb0f74d287a9e1ecd6c	2026-11-14	Results: robustness to imperfect sensing
+1f0f1082	9742307c	1f0f1082b3ffb1e60bfd6cb7f83437763d414eaa	9742307cb89fcfc71c728e0d620c006a8e6fb2eb	2026-11-15	Results: corrected filter separation sweep
+206e7b44	23b048cc	206e7b4412ff550f11ba9f3578619ed85deb1f61	23b048cc590a32cb277d770691caa5c03a3ea93d	2026-11-15	Results: policy and filter with imperfect sensing
+4cf95b24	d97d108e	4cf95b24eeaf0e53ba80b37974fb45b1a540a146	d97d108ea246d54af352cbae5ed21c511cc9ba24	2026-11-15	Exact move model for the filter, and ground-velocity broadcasts (both off by default)
+70d87247	067db557	70d87247afa09bf4d15bf3b9244f4253d6df5645	067db5571722c5d9c3a1862fccb8b3bada63d562	2026-11-15	Kalman tracker option for the filter's (and policy's) neighbour data
+8019d639	b2256517	8019d63918dc9a12edc46054faae5fac7fd7d265	b2256517c68da6fd55328b4ecdcf650f89f3d207	2026-11-15	Results: Kalman tracker
+9003d434	19310dd7	9003d4341ca3b4c5ac8216a00cde9ac4c662d961	19310dd76bd9e97e2d8fa44d9d007f814b7412d6	2026-11-16	Results: corrected filter look-ahead and sensing (x1.2)
+2c4fc229	b8c222c1	2c4fc2298ce0bedc682e14ee16f87f58bd3043cb	b8c222c1ca3935ac9cdd5f51f23580f761258c9b	2026-11-17	Distillation of the safety filter into a copy of the policy (new files only)
+590849ec	177a9d72	590849ecca027b6e48b68a3bd79bf7cb59765469	177a9d72c0141fd01ed697aee9b0f34cc8a59d2d	2026-11-17	Distillation: store each aircraft's own graph on seconds when it differs
+5d6d6365	04a1ccc2	5d6d63658a36409c415ced9d9136cae9795cf041	04a1ccc2b6ad9297e616b6a83e49422c492a9bd7	2026-11-17	Results: traffic density scaling 40-100 aircraft (final filter)
+174c48f9	3e15f8c7	174c48f9af763eb7c1b33dea5900fb0418b6ccfb	3e15f8c7867900985533619fec2dfb5e3dcb7133	2026-11-18	Results: distillation E1 + E2 (round-4 students, alone and with the final filter)
+5d098254	a30a13fd	5d098254767a41c0996a2cd8ebba4b9f2e69fc7f	a30a13fde8d75d854a589dae7192a00090024acb	2026-11-18	Status: constrained training started
+771f6794	a2e8f11a	771f6794d8e20cacb15c1b58aa079fc17a7ff118	a2e8f11a4259a8bcf04f81ce61cc554d62a05da8	2026-11-18	Constrained training with the final filter in the loop, and the unattended holiday run
+829f60ff	a9775917	829f60ffe00f7e23a436b0e5611227e74da718b7	a9775917614dbd7310aed6d058e9dc1272f4ae79	2026-11-18	Constrained fine-tuning (MAPPO-Lagrangian) from the distilled student (new files only)
+95e4fa9a	3bcc50f1	95e4fa9a62d37618b64b82f80fd4b033b9f86948	3bcc50f102416a7486d5a98b36790b223c867f8f	2026-11-18	Constrained training: later curriculum stages hold the budget (factor 1.0) instead of compounding 0.7
+ba71b818	1108d614	ba71b8182ddb211347de90a266b5354c9f8c2b84	1108d6144ad73eabfe6a2e2cfe818d527bd68165	2026-11-18	Results: distillation rounds
+4a9a5034	28d27a98	4a9a5034886b64ece96849fbf2fc132f044f5859	28d27a98a9009ddbc6cb8fd3e76326e3f2e399b4	2026-11-19	Status: constrained training (training)
+4c001463	1d4086cd	4c001463502cf2a0949043cdfd77ed829f5444ef	1d4086cd1d66b3844ea4d4e3705825585b3a5de3	2026-11-19	Status: constrained training (training)
+a358f610	f7615a1f	a358f610ef91f8b103345c31c532c5832cae3a97	f7615a1f0e1304f0ee416374f7f12acd57e0e758	2026-11-19	Status: constrained training (training)
+b10ff4c3	f309a06c	b10ff4c3c7e2b6cb71af9a22a96dce1877430831	f309a06c898c5c237c4a59ee1d4de58a840a054b	2026-11-19	Status: constrained training (training)
+04d32c38	e2b71d6f	04d32c387176268822302e38c98d74edffa6b80c	e2b71d6f4b6d0a46351291a3a5b2577ca5d44a7d	2026-11-20	Status: constrained training (training)
+34f61314	7022dd97	34f61314f82ecc0af6c656cf80902a430adbb7d2	7022dd9702aa904faee02b31d5e4f8b5de1e3d91	2026-11-20	Status: constrained training (training)
+379c09f9	cce7850a	379c09f984940538b624b087e54319586308db0d	cce7850ac70bcc63c953b85104c9d75258382adf	2026-11-20	Status: constrained training (training)
+b4b3d4ba	9e6da09d	b4b3d4ba67dd8412753ab7e48b2c80f0fd314f36	9e6da09d913d0d4200b0447304971551c4dcdf16	2026-11-20	Arm C (lag_teach): learn the original + final filter, then fly without it
+e9ba3ec7	b384e6c3	e9ba3ec743922985dd0181db79da22a9f5257cd8	b384e6c3bde7dcb23b167d339ac16c7ed64b70a6	2026-11-20	Status: constrained training (training)
+feacc543	a620d4fe	feacc54355525a77296b014bbd02dc3a28a614e1	a620d4fe09f514e99af64e31c72c4796192555e2	2026-11-20	Anti-windup multiplier (v2) for arm B v2 and arm C; new set-up lag_orig2
+08e03f1b	642cb27f	08e03f1ba90f64f62b3603a35d501b9d441c3383	642cb27fa1b7f4e0388f6a16d69314586e01bf2c	2026-11-21	Status: constrained training (training)
+24ab83eb	fdab132a	24ab83ebedae7b82ca494e9f236fe4d059520dfe	fdab132a610d9be88634e0a3e25626b1a2533a23	2026-11-21	Status: constrained training (training)
+55ba9789	2f5d782d	55ba9789853252a111c8722927aa017cdf707624	2f5d782d0c191b8873450c551fc3ccb348066f6a	2026-11-21	Status: constrained training (evaluation (588 runs))
+d244c36d	ef8e6434	d244c36d3b8830334504680b58bdf57aeb3d8bdd	ef8e6434282bc72b71fcbf467203cb6aac050aa8	2026-11-21	Status: constrained training (training)
+f67447bb	d776f579	f67447bb6c070becc859870a86e19b889d14551d	d776f579056c85e434628f56291ee66e798915bf	2026-11-21	Results: constrained training weights (8 policies)
+32ba7de8	9038115e	32ba7de8c564c96e269babe1f554a66d3462eec8	9038115e9e1103478e21336225c866252ced0f78	2026-11-22	Status: constrained training (evaluation (588 runs))
+60fb895a	b2608f93	60fb895abb5e8e0c844d064e1ee48fd495215b69	b2608f932d5c4bca4fb17f8408746672e897fca3	2026-11-22	Status: constrained training (evaluation (588 runs))
+8bd040d3	17836bb3	8bd040d3f044987e48ac3ab673cb18aa1edc86e1	17836bb399f706c4bd3f0fe4c7c1e8e007ab139c	2026-11-22	Results: constrained training E1 + E2 + high density (1176 files)
+f74453de	876a208f	f74453de0dd2ff43443c7840ae964b7a636848c3	876a208f19e506bb9759fd38cf1a3bf462ab60e0	2026-11-22	v2b settings for arm B v2 and arm C: corridor as a guard (factor 1.0, floor 0.1, cap 3)
+0b3ace4d	d27ee96f	0b3ace4d41248ab2e5af45c33aa6963bf5e22b55	d27ee96f89196f208d5ebe7b968dbaf44ba4d03a	2026-11-24	Status: constrained training (training)
+115e8b57	2bbbbfc6	115e8b57bfb0c6143b4cc1be70b06cb3fd429b29	2bbbbfc6bad1c5d810c79bb0cdcbbc083124cad4	2026-11-24	Status: constrained training started
+12ed83a9	3c7d3504	12ed83a98cf91711df8a86e8f2fac23d3db7ea11	3c7d3504d85187f43db8aed3639a63698a986214	2026-11-24	Arm C v2 (lag_teach2): anchored teaching target and a corridor budget that never loosens
+316f4472	9a630134	316f4472316dc25f4a1a6dd628ca934daf62a59c	9a6301346b76e48e742a091d88762dec9c559e28	2026-11-24	Status: constrained training (training)
+49a5368e	844f7ba3	49a5368e65846846fb071855e27adebe4d213219	844f7ba328931a860806e85fa0af486a37d9cd02	2026-11-24	Status: constrained training (training)
+c76359e6	5377cc69	c76359e62d5b4c3a2e78cbc0420d6409746d58c2	5377cc6975053fb19717d1416d706c12bfc089d7	2026-11-24	Status: constrained training (training)
+fb664f71	ce4a6d68	fb664f7102a357eb6780f35a44aab399db8f65ca	ce4a6d68a3d17a7397a381df327860c93b9bde17	2026-11-24	Status: constrained training started
+4e31b2e6	e89d8078	4e31b2e6cf4f06d1e90f608d4926c7107e3acd6a	e89d8078e5ba22febb6fb404bea3389f763e3f9a	2026-11-25	Status: constrained training (training)
+6560b2ff	33d0b578	6560b2fff4492080895920be5d9f617d17a857a5	33d0b578d3cd5fd089428ebdbb852eb280b47e33	2026-11-25	Status: constrained training (training)
+7aae1c7c	812b4b04	7aae1c7c8543c2f973bba6f262ec64349c738805	812b4b04aa6d6929912e93e65d35caa22c3f0752	2026-11-25	Status: constrained training (training)
+925b2be5	c5033307	925b2be58ade93ea1b200d4dfeca94360311d05a	c5033307cd76e018cdc96de6ddffb35cded49e74	2026-11-25	Status: constrained training (training)
+ac7b1b29	d7ab5083	ac7b1b29bc8b62c75146c974d1dd4337e7202c1b	d7ab508360496a713ef1222ac1a8b7a7e710fbc4	2026-11-25	Status: constrained training (training)
+b034a16b	06447498	b034a16bf162b434926dfc8e787d4879bff15d2f	06447498d10fca691106a6506eed01b5d700c910	2026-11-25	Status: constrained training (training)
+dd5700d3	9b431040	dd5700d377ff36861a5b9aaea998e814c2395857	9b431040d74119855af6709662fb23046467e0a9	2026-11-25	Status: constrained training (training)
+e0f00e98	4f1a9dd3	e0f00e980126dc2f3aa9566865825e893af11dc1	4f1a9dd3f47e3c1621655cde840540e1e02f9f1c	2026-11-25	Status: constrained training (training)
+3644cfe9	7c35cdce	3644cfe96b5e1b72b7a0eb237cc0174a13b2b051	7c35cdceb2db42792afc40b6ca6bb4d139e56d5b	2026-11-26	Status: constrained training (training)
+60150cc8	3f351f40	60150cc8130fb1f8de67f4fcdebabaa5ce5e74fc	3f351f40952d0356cb8da99d0167d1de9ba61889	2026-11-26	Results: constrained training weights (4 policies)
+a743bbd3	53642da5	a743bbd39dc31787812e0dc77776917a62a24ec6	53642da50559a0c73d7816d12b4af5a8e17435da	2026-11-26	Status: constrained training (training)
+b17d9272	ff011cbe	b17d9272e4d797740c5b19164e2d59ec1febe515	ff011cbec7591a6ad4d144e5a834fdc0ffba0179	2026-11-26	Status: constrained training (training)
+badbee21	8f394d8c	badbee21dc264429a0c6b7ab8bd666bb9faac7b9	8f394d8c71528620978318ea1699ff5fa9193164	2026-11-26	Status: constrained training (training)
+c5541d29	251ed609	c5541d2995fc04883f04bbffbd9fd6fbcb41cdaa	251ed6093977712bd63690e6d232ef658ebe4b33	2026-11-26	Status: constrained training (evaluation (272 runs))
+c710b003	33f21f9d	c710b003d55fab4e1fa8fdc289c0460c9749489c	33f21f9dc7fb8a36e32dfa867330a3e9ed0f298f	2026-11-26	Status: constrained training (training)
+d9669f6a	6a7b0183	d9669f6ae236a2b8c0c30b59c217736a2dcd378b	6a7b018346a9e283ffbe52dfde1c036fdeab03fc	2026-11-26	Status: constrained training (training)
+dabc5d6e	b24484ed	dabc5d6e1a54b939e52e7c2ca8187f81df2e8e8d	b24484ed88549c2fa0495b98164851192fcf07d7	2026-11-26	Status: constrained training (training)
+0389379a	a693dcad	0389379a9790d3f98dfbf6fb0d5475481e4b8524	a693dcad71526640ca1c9d0d4df14a1c2fc2310d	2026-11-27	v3: consistent arm B vs arm C - shared fixed budgets, losses-only cost, judge-only filter for arm C
+19762726	67fac8b8	19762726d3e4bd7e9d3c7f5c9e9ec73a9daf3e75	67fac8b8a93f7f038bda895fe3c4dfd468d35d52	2026-11-27	Status: constrained training (evaluation (272 runs))
+9a6dd5d4	519d35f8	9a6dd5d42361de8a661b0c35e6bd5bf62579212a	519d35f8403406cfd53feab4ff42f1c6644de220	2026-11-27	Results: constrained training E1 + E2 + high density (544 files)
+b8dbd7ac	bec0caf0	b8dbd7acd44ec2754bdadcabfc98935a4ed5cfaf	bec0caf0489bd4dfcc3a9df75e47fbcedf0c368f	2026-11-27	Results: constrained training E1 + E2 + high density (544 files)
+c7652a42	e1e4d139	c7652a42f4ca770479cbf9e750ed315ccc05148c	e1e4d1398ddb81a12c3ffd51ba3afd6a7b8f2008	2026-11-27	Status: constrained training (evaluation (272 runs))
+e8e2b03f	5a0c7da0	e8e2b03f0c2aac5745f411d6c28137c68a1554c9	5a0c7da0cc8d8dee3305dbd48a8c658437da2ede	2026-11-27	Status: constrained training (evaluation (272 runs))
+f109261b	13d5a5ec	f109261b050def8a526c1ca3802917a620249781	13d5a5ecd3dab73c4194b1e9dd33cdb25ced4759	2026-11-27	Status: constrained training (training)
+f5ffad79	ccd05056	f5ffad7979d41a19787aca20131a3290b59c6e27	ccd0505692d31ff25a08e26d023341b61e1f8f2b	2026-11-27	Results: constrained training weights (4 policies)
+9ad37f5a	a02db402	9ad37f5a320ae248d632abdaabd5e3891fba3e21	a02db402c5e4a640ec395f027fb135f6b2706941	2026-11-28	Results: constrained training weights (0 policies)
+bdbf09de	c0e89c6e	bdbf09de9db02d4610a4f15560ab85d9f1343d4d	c0e89c6eb4f7f525e425f9153586544da5973eb0	2026-11-28	Status: constrained training started
+019a94cd	8378d03e	019a94cd6f3b12e5a91fbd4dacfb0a05bc5f2d09	8378d03e6ecc59799e15c605f672d3df791885a5	2026-11-29	Status: constrained training (evaluation (254 runs))
+0f3aaf16	ac9c87de	0f3aaf1606bc5e0cc197a6a47cb0d13a615ff899	ac9c87de4c4513902259ada07bcfc7c6566a5650	2026-11-29	Status: constrained training (training)
+0f53c600	99e26e7d	0f53c60062a0ee1755b3840582503124e9dfe5c3	99e26e7d9dc95d709df0df19dd63eb9a8aaea789	2026-11-29	Status: constrained training (evaluation (254 runs))
+4cabd8da	64150353	4cabd8da744c70917d6dbeffdf4fde21eff9c32d	6415035308e3517ac4963b1bc1458878ed2521a8	2026-11-29	Status: constrained training (evaluation (254 runs))
+6ad34db3	05edab58	6ad34db345626eb3853d71730540887a541e0893	05edab587f98dafce10f6a06f75eba6df2071ab4	2026-11-29	Status: constrained training (training)
+9eab9cfa	ef63f0e2	9eab9cfad16fa6ee0b7476974c6fa0975a790500	ef63f0e27bd691bacd550a1596d40bf0fa62767e	2026-11-29	Status: constrained training (evaluation (254 runs))
+cc16c8cd	788c4924	cc16c8cdcb1346db625beb31d7331ed6665ba0c7	788c4924771b123508da0710176f4c9ce21fc75d	2026-11-29	Status: constrained training (training)
+d30ffe79	0ebd0817	d30ffe7949c9bf870314ee086d72c30f8bcbefef	0ebd0817f55705c194506213a895bc9ea56d3c6c	2026-11-29	Status: constrained training (training)
+0d8b1928	5429ecbc	0d8b192803a5b3d2a1662e2136f7636f8482d06d	5429ecbc2a8b45561555735508c81ea4a7944e83	2026-11-30	Status: constrained training (training)
+2e32a82e	9745efd1	2e32a82e672861eeae601423a120716ac1fd126b	9745efd1abba2a20bf2274ccf1779a421b1e5681	2026-11-30	Status: constrained training (evaluation (254 runs))
+5db3169a	36e77b3a	5db3169a868a1d14e314ee9527a2a797ecb61b4d	36e77b3ab7674ced04256905cb204009f1cc85db	2026-11-30	Results: constrained training E1 + E2 + high density (508 files)
+65e2d4e5	2f5946c7	65e2d4e50b8ac3be3fc7c5a92934567836e91177	2f5946c77bd73e3e7dbd668d6e1513fcde128b73	2026-11-30	Status: constrained training (training)
+7ec243f1	6c6076bb	7ec243f1874c2b5ae91c1b6cf1ab404b9dd7edba	6c6076bb19452e42b9104e1874532165a81276fc	2026-11-30	Status: constrained training (training)
+89544046	7982c9d7	89544046fe21e737aa2a81428ee3311727eae870	7982c9d7e9bdfc6d4a560d32d4454dd7d5352234	2026-11-30	Status: constrained training (training)
+e0e7ff11	4ed5210a	e0e7ff11548dd98da891914a7891c5f0f45af348	4ed5210a775ddccfc0b8a70e7b65c96fe282c010	2026-11-30	Status: constrained training (evaluation (254 runs))
+2bbae4f8	482bbbe4	2bbae4f88d28937ed29b17326412f4c4e15cb6f4	482bbbe4915b0f35a342372de9d0f651f87f0877	2026-12-01	Status: constrained training (training)
+2de580a8	d36ac78a	2de580a8c012fcd6d76cf28dc6b28d5aec66199d	d36ac78a7ee292e878e092bbb59379d6d3034e01	2026-12-01	Status: constrained training (training)
+6a189c5f	1cd95650	6a189c5f9d51da2eb0e7e6e1c6feb250e193963c	1cd95650ffa91bc3ae89fbe4c1b7eb31891556b9	2026-12-01	Status: constrained training (training)
+6b23228e	14414630	6b23228ed7c35684080fecbec7f1a0cef8b85782	14414630871ce985917b85ec4c32da3562869be7	2026-12-01	Status: constrained training (training)
+1b69094b	e6e203cf	1b69094b67e7e2372f6f8afac2779252f46ba586	e6e203cfb560e526fd6de999d80e4c1a7b64b3e6	2026-12-02	Status: constrained training (training)
+8a8566b4	9a03aeb2	8a8566b498ced69a37f1c1eee32250f8efb50947	9a03aeb22b33e547970504263455ab5cf83268df	2026-12-02	Status: constrained training (evaluation (828 runs))
+a32e9304	846710bc	a32e9304bed7e2b3ba85842acdd6bcd8367ac191	846710bcb08b56c673796e82931a06f10bcce9f7	2026-12-02	Status: constrained training (training)
+b778fd7f	3c65efe0	b778fd7f608eec7eba9008b0dd96c60113af4f26	3c65efe0f83449d987dacdb09dff1e310b4f7cfb	2026-12-02	Status: constrained training (evaluation (828 runs))
+c6dbd63d	1cdf6f17	c6dbd63d67e87d6704a3ca5fe9681a3f05972de9	1cdf6f17198cc12cd1ee564fc7a1ccc6f52c8bdb	2026-12-02	Results: constrained training weights (12 policies)
+e078720c	398d3df2	e078720cb3f93e35e0b3dd9ed31bb172bd7d6967	398d3df25ac20f0bf2cbc874ec58ab2a98d27e2c	2026-12-02	Status: constrained training (evaluation (828 runs))
+e6d30b58	7aabc6ca	e6d30b583699c4edf66331681ec808c6ed3ef69b	7aabc6ca99a34c1143fe89561f5e4a95a3dcb653	2026-12-02	Status: constrained training started
+fb5e5bf7	981cc0df	fb5e5bf7fb47f1f266efaf5f9ef1c251dd0f8656	981cc0df3a63372d982c6035aac74e986835be0d	2026-12-02	Status: constrained training (training)
+2b0b00a0	94d5d544	2b0b00a0cc7cb1717ad2f5791e50b43a3a3944bd	94d5d544f26388d73441e1b4a9babf509bd3061a	2026-12-03	Status: constrained training (evaluation (828 runs))
+55f2350e	77fc3f1d	55f2350e9247bf642487ce4576090d209cd25463	77fc3f1dc1ae8c13522e8918d12f9c071d1f3895	2026-12-03	Results: constrained training E1 + E2 + high density (1656 files)
+65253690	396dffb5	6525369015cc6d3f1aad1b1938dea6283830381a	396dffb56598239bf39558678524fe9a9398f014	2026-12-03	Status: constrained training (evaluation (828 runs))
+7bda65d6	0a73b309	7bda65d6cad9427050cbca6994cf8601ad4eb644	0a73b309d797757eb9659d767ba690c18204aa2a	2026-12-03	Status: constrained training (training)
+7db2b932	72093207	7db2b932f87d30c3f72dfeb5744f3d1552848aa2	7209320708d610a07eac5861f2cdae8af6f25228	2026-12-03	Status: constrained training (training)
+aa883eb5	af303b2c	aa883eb5e930854cf781951873fb6ec743ae4153	af303b2ca5702384ed1291610f5c3c91b85db811	2026-12-03	v3 confirmation evaluation: shortlist (Amendment 1 rule) and 100-episode runs at a fresh evaluation seed (Amendment 2)
+c655a05e	294839e1	c655a05e19e16a8196985fd81634caf5f0e8adbd	294839e1c3757c581cca8e82951fe19055198e04	2026-12-03	Status: constrained training (training)
+d8e51966	0a6f3629	d8e51966beea67cbb37e32a5993567a2212f94ce	0a6f36294fbb1ec14daf344d4906c3bd6dd1d5a2	2026-12-03	Status: constrained training (training)
+e1cdf119	3d100e6d	e1cdf11940082c170d7d23d5d34ca13dcb59a2b0	3d100e6db6f35f592b1925f445e29ac878c78f7f	2026-12-03	v3 policy probe: what the trained policies do differently from the original
+0b78615b	2d4ef52b	0b78615b00974d88c9dfbbb723bfd682278468a8	2d4ef52bb2680251ad9b610ea3a3be041e204480	2026-12-04	Status: constrained training (training)
+2b87e384	b68c5eb7	2b87e3840212e5908d77568c1ad2126eddd1d784	b68c5eb770a80f22381fcdc2ba2ae9b7dc5ee464	2026-12-04	Status: constrained training (training)
+f06940a8	0a194d9f	f06940a81c730580401cc2d42c36aa596b68f1ea	0a194d9f7001c83fa91fc6555024ed2f445eec6f	2026-12-04	Status: constrained training (training)
+f86b4326	7a8ef549	f86b432607e4a452fcba4d333a8ce33d807a25c3	7a8ef54907aa1cebd12f320399702624fd4d98b3	2026-12-04	Status: constrained training (training)
+0e2d4dcb	7557c5d7	0e2d4dcbda4f6fce011338bf2e2f7f16bd0f4982	7557c5d74b909066577a18316c26c70563d85a78	2026-12-05	Status: constrained training (evaluation (60 runs))
+17ce672c	0a32f748	17ce672c4ebc9460b831f85769199f3daa26618b	0a32f74850cac54e1d9b2b16a2226a767376cc77	2026-12-05	Status: constrained training (evaluation (552 runs))
+4605e942	d504c3ac	4605e942fa35ac894beb079de9f723788c3d5696	d504c3acb30154654ddf8d38f9b2f7c8e57de822	2026-12-05	Results: constrained training E1 + E2 + high density (1224 files)
+65398afb	cdfa42d0	65398afbd76205d083e7c16b4786bb0841a52724	cdfa42d0d24b1ac7f926fbea52a5dfc6f1b9a715	2026-12-05	Results: constrained training weights (8 policies)
+6f266352	7152b018	6f266352d92e9201095fde07cdc12917ef7f4290	7152b0186c687dc20f01d495599a0f9f830170c6	2026-12-05	Status: constrained training (evaluation (60 runs))
+9137b5b9	1968a851	9137b5b9562746797448b7abc9628582d9ea7ba0	1968a85175cb00bd3aed1ae143e37f4a080410fb	2026-12-05	Status: constrained training (evaluation (552 runs))
+0084c537	902663a1	0084c5375574fe71d97a0bf42e68a3e9cb563ed8	902663a1f0f73e26f71a9d49ec4869b0bd4475d7	2026-12-06	Status: v3 confirmation started (shortlist chosen)
+3a7ea8f4	e5def179	3a7ea8f4a495280dfd366145a7e78a16c16032b1	e5def179cc1b62147cdbc0dfcb5766a0e53b43c0	2026-12-06	Status: v3 confirmation (1/565 runs)
+b2c189c0	afecf834	b2c189c04c8b0f10e9ca4174460c7c127c269997	afecf8341f6d8c2c4c8aa54ee5c401704a27d6dc	2026-12-06	Status: v3 confirmation (0/565 runs)
+be4da2c6	58e1e055	be4da2c658060496464f6c2b3a692c756d380b36	58e1e055d0b4501875aaac112110c7d19ccf6a76	2026-12-06	Status: v3 confirmation (0/565 runs)
+ec90688c	60ca8292	ec90688c62ef2359dc1ded7e071b262617b8003e	60ca8292f51af0558c61c3691a51553e1dfb5b04	2026-12-06	Status: v3 confirmation (2/565 runs)
+f049deca	add127dc	f049deca7b40d0f92f512d26da7d22d0151af4f8	add127dccfa3553799a30f99b8ba213a230736e5	2026-12-06	Status: v3 confirmation (7/565 runs)
+1b8f7435	5ba34b26	1b8f7435edbb3667d4b5a8c326201bfcc135ca5a	5ba34b2604a0c7c9eefb3307c8c0c2ea44f45908	2026-12-07	Status: v3 confirmation (12/565 runs)
+3f34b043	4a465e30	3f34b043f212c832896feca3583f89dcd527838a	4a465e30f1f4f5e18aee14c6f81e4681ab152f3b	2026-12-07	Status: v3 confirmation (20/565 runs)
+504afcaf	bc2bd2be	504afcafd773d6c993bb70e77d829c264bd0e88e	bc2bd2be162fdd3408545148f982c94f4c4950aa	2026-12-07	Status: v3 confirmation (27/565 runs)
+888bd8f5	a5758f80	888bd8f5dd4c968e0d00440cc1a8d63647615476	a5758f80fda4e323d8afae4a732b05e7029cb782	2026-12-07	Status: v3 confirmation (23/565 runs)
+a0ed9f9e	c4932ebd	a0ed9f9e766be688aac0ee88c5866e165b32aa12	c4932ebddfc78e3f01d15a805c90356ee3daf93b	2026-12-07	Status: v3 confirmation (16/565 runs)
+df7dc1ce	20956a80	df7dc1ce142eb3fd6c920a6e0473164913b1ccab	20956a809557b17c4ea97502d3a5b7b057238757	2026-12-07	Status: v3 confirmation (22/565 runs)
+063bf6d6	1d74b127	063bf6d66b49f48ced29f1c10e03541118dfe6dd	1d74b1270c08aad3e5c801a26b0a2ba392b273a0	2026-12-08	Status: v3 confirmation (51/565 runs)
+519fe98b	dd96187f	519fe98b7da47b1740706d161bd5873396084275	dd96187f7fa61817e348d1e188d15666e666eb21	2026-12-08	Status: v3 confirmation (56/565 runs)
+bd44dd0b	b9202dde	bd44dd0be7e9a0e8b76444ce77accd0a367a4614	b9202ddecc821d8880d461bc3fa4d4fa1a9e554e	2026-12-08	Status: v3 confirmation (35/565 runs)
+e3d2e1e3	6bf0ca4e	e3d2e1e3fd253cb7da4c1666ac7f4cdd5aba5a9f	6bf0ca4e093a542119ffc4a5f185e3521ff31f5e	2026-12-08	Status: v3 confirmation (44/565 runs)
+fa585d9f	e18f8e7e	fa585d9f1c63c217dee03adec9382cdb2644b0ec	e18f8e7ea50ded0b68b1de7ad992a1a7f2aa8f48	2026-12-08	Status: v3 confirmation (30/565 runs)
+fa9e7b70	45af1658	fa9e7b70934fe5ce70eb95014eee106e6fc77cef	45af1658904b760dc3ec5bb6ade7a6909aad2706	2026-12-08	Status: v3 confirmation (40/565 runs)
+0521e410	d1f06b40	0521e410f8e051345ca32f4fd74c9988e747a277	d1f06b408c4b32eae6560d5b040ab83efd966a9d	2026-12-09	Status: v3 confirmation (89/565 runs)
+15fc330c	3e0a655c	15fc330c15b943c07b116fecc1986ffb13687a4f	3e0a655c12d776947ed760a6a5a8a0768ce4ff53	2026-12-09	Status: v3 confirmation (82/565 runs)
+2f67aeff	5979de34	2f67aefffafe3825efc72d6be003487144f008d0	5979de34c52c2233f2281fcf6065de9da2ae20a4	2026-12-09	Status: v3 confirmation (85/565 runs)
+4e51e48a	f2a81b0b	4e51e48afc5a06c8bbd0d912ecb4bbfdc8514ce4	f2a81b0b7249f662c4eecbf9f2f700ad82e66232	2026-12-09	Fix lost confirmation results: label results by training seed, re-run the lost runs, never overwrite results
+872be06f	b8b4f8e1	872be06f13e9d9e3c3864415c6086925376bbd23	b8b4f8e1582e68b519333593b7cd1eb9d70296c9	2026-12-09	Status: v3 confirmation (72/565 runs)
+c48621ee	149ba64e	c48621eeee1fba39af8b3d5324b459e7fb720bcc	149ba64e7123e8bf4bc45979c408a098baf6b668	2026-12-09	Status: v3 confirmation (62/565 runs)
+c568e270	c779c10b	c568e270bb8fdf37986fcba8397988d3433f7bf4	c779c10b08fcc95dc29685d7f2e8442ac3593d02	2026-12-09	Status: v3 confirmation (76/565 runs)
+158bf9a8	aa73b1ea	158bf9a8296f81a26a716122b35d093849028acf	aa73b1eaa268584018b62729b2e6a9317078445c	2026-12-10	Status: v3 confirmation (104/565 runs)
+15913667	c1c7a92a	15913667a20946e8d611c36a8a3123a5a76a8228	c1c7a92ac9f3ebcea1c59ed1f729d7b1c5370cfc	2026-12-10	Status: v3 confirmation guard (results labelled by seed)
+798a7218	6de3a13a	798a7218ade1b0a393e10b04964ded76a10afcde	6de3a13a653dc3d3caf27d52aa8eb7326ad3e3d4	2026-12-10	Status: v3 confirmation (111/565 runs)
+7ac7e31e	8bb190b6	7ac7e31e82df004157b3d65e63ab0d1edc706d42	8bb190b6f11df39319e023d3799b14aea6cc4b97	2026-12-10	Low-traffic check: 3 and 5 aircraft, and the paper's original layouts (v3 Amendment 3, descriptive)
+7ad41b1b	10790760	7ad41b1b07742c8902a460c7c8fd6cf827207914	10790760f669aa58f7b513efcfdd3a7ed04b2821	2026-12-10	Status: v3 confirmation (94/565 runs)
+8658375a	1349be3b	8658375a64cff07956c390ab1f62a406ed070568	1349be3ba575cbb0c3f627aee73a0cb571036fa2	2026-12-10	Status: v3 confirmation guard (results labelled by seed)
+8a9ec82e	abdc1115	8a9ec82eb34145b03bc3d591dcfa1bde49e8826f	abdc1115e51746689684aca19e73fbd541b06de9	2026-12-10	Status: v3 confirmation (135/565 runs)
+954937c5	cb67f4eb	954937c549c5b8fd909a2f329e23ba5412c7a19a	cb67f4eb6077d49efe692d9afa120e8211c9bdde	2026-12-10	Status: v3 confirmation (149/565 runs)
+bf93e1fb	7f78d58a	bf93e1fb5987ffaffb3e4d55645640e9927002d3	7f78d58ae3645e808e8613fdaa922216e7359230	2026-12-10	Status: v3 confirmation guard (results labelled by seed)
+ca3a2e39	a0ed68d6	ca3a2e393f6bec05e2110e7c472e3f6c2e9cf30d	a0ed68d67842e345a642d20b442cb0efb89bfc25	2026-12-10	Status: v3 confirmation guard (results labelled by seed)
+e67783d6	6e8cca4c	e67783d66897be52d7862040f0bf606da3e68da3	6e8cca4c2159f1a85a3a9f505d77ec900a8203cf	2026-12-10	Status: v3 confirmation guard (results labelled by seed)
+f388ee8e	9427c2e1	f388ee8ef0446fbb845f77ed4aaf8eccd435a6a5	9427c2e10fec38aa8ddc4efd0451505c9773df21	2026-12-10	Status: v3 confirmation (122/565 runs)
+2a6ee998	717b629b	2a6ee998231f375607e1fa30e38c59e76f840b05	717b629b53cc8abecf9d2c5df7727382a44632c8	2026-12-11	Status: v3 confirmation (404/565 runs)
+2fc09c62	e6cd7418	2fc09c62ecb07437e0573677ba9ef1000bd5074a	e6cd741843c0191aec5c19cc8409b36a23bc91a4	2026-12-11	Results: v3 confirmation evaluation (565 runs, 0 failed)
+31406cfc	4e21056b	31406cfc1484e649266a061d601cb3ab6cda269e	4e21056b728e75965f48836dfc4f0d96aa9bbc40	2026-12-11	Status: v3 confirmation (279/565 runs)
+46842dac	273ebff0	46842daca8eab6c401c74afe82f066759a195882	273ebff01f5e075174378019e1402c0f9b6fafd9	2026-12-11	Status: v3 confirmation guard (results labelled by seed)
+48a41e2d	99dda9e3	48a41e2d6b7b810a0ed3d0416907ee72779c00e0	99dda9e3e513fdbef7a294f516580f8bf016c1bf	2026-12-11	Results: v3 policy probe (147 runs)
+48a47261	10909c2c	48a472613d6f112cff799c897e9149ea4c5d1f26	10909c2cc125f529a1246151d51a3ecd38a6f74e	2026-12-11	Status: v3 confirmation (201/565 runs)
+7cedc46b	77423272	7cedc46b67ffbc462a732238af1b8d2cea873cd9	77423272b3a6f850a51098cb54aa6a0c729b5063	2026-12-11	Status: v3 confirmation guard (results labelled by seed)
+9c3dadbc	ae58899c	9c3dadbcbb5b79ee7c6e3ca5e1d8d59117232fe0	ae58899ced598d5e277790d7f6a948bf3d373191	2026-12-11	Finer Gaussian noise sweep: final filter (shared picture) and policy alone, 8 position-error levels on the ADS-B NACp boundaries
+a2a971dd	c5a0336f	a2a971ddd7d27d53b44e712216421600d2bc6bbb	c5a0336f0e1e1dc367fd15e7494ce4fa9e1ebf8b	2026-12-11	Results: v3 confirmation, results labelled by training seed + redo of lost runs
+b9b0e5d4	8d537f6b	b9b0e5d44dd086c1c1074cc500f25be24d268dd5	8d537f6b2a2db24110243bb1ff86b1971128ad23	2026-12-11	Results: v3 low-traffic check (76 runs, 0 failed)
+db72b927	bec7178c	db72b9277e0f8cb22ace49f4210a1112fc2bfd1f	bec7178c10f98db07d98795771f6912a66e01e98	2026-12-11	Status: v3 confirmation guard (results labelled by seed)
+07524453	c9f59cb2	075244534e453e8a5324d83b21c2869f0b750805	c9f59cb214639d28434f5c3d9a8733a851b6ff08	2026-12-13	Results: noise sweep (288 runs, 0 failed)
+25b5ad65	4b89cefd	25b5ad657a44e1ab71936ddb0f391caeab9a8a2e	4b89cefd9366100b88fa5ac105e4dc8b4da63957	2026-12-15	Video tools: move the evaluation's result files out of the repo root; README examples write to ~/videos
+53599970	f2e004ba	5359997087fd4ce4ea90b6977f44b4e1486405ef	f2e004ba1cb69c24220633bbda5f9f18b7d5c8c4	2026-12-15	Video tools: correct the sensing-flag example (units are m, m/s and s)
+7d4b2b44	2f6c3b1e	7d4b2b4414df9389f379a0e260c6d99b157c967f	2f6c3b1eec7023537782420043aced1fcf75b3ed	2026-12-15	Clearer names for files, layouts and flags (old names still accepted)
+8e160e4a	1621d6bc	8e160e4aa283d4d12926dea77d0d897b48e7370b	1621d6bcfa71a894e023d88bf3212e0fa4dbaa5e	2026-12-15	Video tools: record an episode and render side-by-side MP4s (new files only)
