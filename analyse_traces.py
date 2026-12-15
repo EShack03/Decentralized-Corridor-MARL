@@ -2,7 +2,7 @@
 # ============================================================================
 # analyse_traces.py - where do the unsuccessful aircraft end up?
 # ----------------------------------------------------------------------------
-# Reads the per-step traces written with CBF_TRACE=1 (cbf_traces/*.csv, one file
+# Reads the per-step traces written with FILTER_TRACE=1 (filter_traces/*.csv, one file
 # per run and episode) and classifies every aircraft that did NOT succeed by
 # where it is and what stage it reached when the episode ended:
 #
@@ -19,7 +19,7 @@
 # within the first 8 % of the corridor (+ the 0.05 km tolerance). Success mirrors
 # the runner: last corridor and phase_reached >= 2.
 #
-#   python analyse_traces.py                    # every run in cbf_traces/
+#   python analyse_traces.py                    # every run in filter_traces/
 #   python analyse_traces.py --match seqN20     # only file names containing this
 # Writes nothing; prints one table per run (tag + scenario + N + seed).
 # ============================================================================
@@ -84,9 +84,11 @@ def classify(rows):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dir", default="cbf_traces")
+    ap.add_argument("--dir", default="filter_traces")
     ap.add_argument("--match", default="")
     a = ap.parse_args()
+    if a.dir == "filter_traces" and not os.path.isdir(a.dir) and os.path.isdir("cbf_traces"):
+        a.dir = "cbf_traces"                      # traces written before the 15 Dec renaming
     files = sorted(p for p in glob.glob(os.path.join(a.dir, "*.csv")) if a.match in os.path.basename(p))
     runs = defaultdict(list)
     for p in files:

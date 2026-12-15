@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-[ES] added 11 Dec 2026 - finer Gaussian noise sweep for the final system (descriptive; pre-registration:
-Noise_Sweep_Preregistration.md). No filter or policy setting changes because of these results.
+[ES] added 11 Dec 2026 - finer Gaussian noise sweep for the final system (descriptive; pre-registered
+11 Dec 2026, noise-sweep pre-registration). No filter or policy setting changes because of these results.
 
 Why: the sensing robustness test (16 Nov, tags EXPS_* / NS_EXPS*) used position-error levels 15 / 50 / 100 m only,
 so the operating envelope is known to pass at 50 m and fail at 100 m but not where in between. The new levels sit
@@ -30,15 +30,15 @@ import argparse, csv, glob, re, shutil, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import numpy as np
-import holiday_chain as H
+import eval_settings as H
 
 OUT = Path("run_results/25_noise_sweep")
-LAYS = ["seq", "single", "merge", "mergeseq", "triple", "ladder"]
+LAYS = ["seq", "single", "merge", "mergeseq", "triple", "joins"]
 N, SEEDS, EPS = 30, (1, 2, 3), 30
 LEVELS = [0, 15, 25, 37.8, 50, 75.6, 100, 150]          # position error s per axis, m
-FROM = "--cbf_sense_pos_sigma 0 --cbf_sense_vel_sigma 0 --cbf_sense_delay 0"
-RECEIVER = " --cbf_sense_ground_vel --cbf_sense_kalman --cbf_sense_compensate"
-SHORT = {"merge": "merge"}   # file-name key of the results writer (cbf_eval_metrics._SCENARIO_SHORT)
+FROM = "--sense_pos_sigma 0 --sense_vel_sigma 0 --sense_delay 0"
+RECEIVER = " --sense_ground_vel --sense_kalman --sense_compensate"
+SHORT = {"merge": "merge"}   # file-name key of the results writer (eval_metrics._SCENARIO_SHORT)
 LOCK = threading.Lock()
 
 
@@ -62,7 +62,7 @@ def jobs():
         for sd in SEEDS:
             for cfg in ("kf", "none"):
                 for s in LEVELS:
-                    sig = f"--cbf_sense_pos_sigma {s:g} --cbf_sense_vel_sigma {vel_sigma(s):g} --cbf_sense_delay 0"
+                    sig = f"--sense_pos_sigma {s:g} --sense_vel_sigma {vel_sigma(s):g} --sense_delay 0"
                     extra = (H.FINAL.replace(FROM, sig) + " --policy_sense") if cfg == "kf" else (" --policy_sense " + sig + RECEIVER)
                     tag = f"NZ{cfg}{lvl(s)}_tanh"
                     cmd = f"{H.PY} -u onpolicy/scripts/eval_mpe.py " + H.BASE.format(
@@ -72,9 +72,9 @@ def jobs():
 
 
 def exists(j):
-    key = SHORT.get(j["lay"], H.SC[j["lay"]])
-    pat = f"{j['tag']}_original_*_{key}N{N}_{EPS}ep_seed{j['seed']}_*.txt"
-    return any("perep" not in f for f in glob.glob(pat) + glob.glob(str(OUT / pat)))
+    keys = [SHORT[j["lay"]]] if j["lay"] in SHORT else H.file_keys(j["lay"])     # current and pre-15-Dec names
+    pats = [f"{j['tag']}_original_*_{key}N{N}_{EPS}ep_seed{j['seed']}_*.txt" for key in keys]
+    return any("perep" not in f for pat in pats for f in glob.glob(pat) + glob.glob(str(OUT / pat)))
 
 
 def file_finished(final=False):
@@ -89,7 +89,7 @@ def file_finished(final=False):
 def write_status(a, st):
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "status.md").write_text(f"# Noise sweep - status ({time.strftime('%a %d %b %Y %H:%M')} server time)\n\n"
-                                   f"Phase: **{st['phase']}**. {a.workers} workers. Pre-registration: Noise_Sweep_Preregistration.md.\n\n"
+                                   f"Phase: **{st['phase']}**. {a.workers} workers. Pre-registration: noise-sweep pre-registration, 11 Dec 2026.\n\n"
                                    f"Runs finished: {st['done']} / {st['total']}; failed: {st['failed']}.\n")
 
 

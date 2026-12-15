@@ -38,7 +38,7 @@ from pathlib import Path
 # Separation unchanged from v1 (factor 1.0, floor 0.01, cap 10).
 V2 = ["--lag_err_clip", "1.0", "--lag_int_clamp", "True", "--lag_budget_factor_corr", "1.0",
       "--lag_budget_floor_corr", "0.1", "--lag_lambda_max_corr", "3.0"]
-# [ES] 27 Nov - v3 (both arms): v2 multiplier, separation = losses only, corridor cap 3 and floor 0.1; budgets are
+# [ES] 27 Nov - v3 settings (round 3, both arms): v2 multiplier, separation = losses only, corridor cap 3 and floor 0.1; budgets are
 # fixed per stage (STAGE_BUDGETS), so the budget factors are unused.
 V3 = ["--lag_err_clip", "1.0", "--lag_int_clamp", "True", "--lag_near_weight", "0",
       "--lag_budget_floor_corr", "0.1", "--lag_lambda_max_corr", "3.0"]
@@ -49,7 +49,7 @@ SETUPS = {
     # [ES] 18 Nov: from the distilled student, no filter anywhere, budget = the start policy's own cost
     "lag_distilled": ["--lag_mode", "lagrangian", "--lag_filter", "False", "--lag_budget_with_filter", "False",
                       "--lag_mask_coef", "0"],
-    # [ES] 18 Nov (holiday run), both from the ORIGINAL policy, final filter where a filter is used:
+    # [ES] 18 Nov (round 1, first unattended run), both from the ORIGINAL policy, final filter where a filter is used:
     #   A: final filter in the training loop (deployed with it); budget = original + filter cost
     "lag_final": ["--lag_mode", "lagrangian", "--lag_filter", "True", "--lag_filter_kind", "final",
                   "--lag_mask_coef", "0"],
@@ -75,7 +75,7 @@ SETUPS = {
     # for the teaching (no filter in the loop, no mask term), so B v2 vs C isolates the filter as teacher.
     "lag_orig2": ["--lag_mode", "lagrangian", "--lag_filter", "False", "--lag_filter_kind", "final",
                   "--lag_budget_with_filter", "True", "--lag_mask_coef", "0", *V2],
-    # [ES] 27 Nov - v3: arm B and arm C held to the SAME standard, differing only in the teacher. Shared by both:
+    # [ES] 27 Nov - v3 settings (round 3): arm B and arm C held to the SAME standard, differing only in the teacher. Shared by both:
     # separation cost = losses only (near-miss weight 0); fixed per-stage budgets (STAGE_BUDGETS, identical for
     # both, never measured from the arm's own policy); v2 multiplier (anti-windup; caps 10 / 3); no filter in
     # flight at any time, warm-up included (the warm-up only trains the cost critics).
@@ -89,9 +89,9 @@ SETUPS = {
 }
 # share of aircraft with the filter applied, per stage, for set-ups that fade the filter out
 FILTER_PROBS = {"lag_teach": "0.8,0.4,0", "lag_teach2": "0.8,0.4,0", "lag_teach3": "0,0,0"}
-# [ES] 27 Nov (v3): fixed budgets per stage, "separation:corridor" (per aircraft per 200 s episode), identical for
-# both v3 arms. Separation = loss-of-separation aircraft-seconds (each aircraft closer than 152.4 m to another
-# counts 1 per second). Values set before launch, see the v3 pre-registration.
+# [ES] 27 Nov (round 3): fixed budgets per stage, "separation:corridor" (per aircraft per 200 s episode), identical for
+# both round-3 arms. Separation = loss-of-separation aircraft-seconds (each aircraft closer than 152.4 m to another
+# counts 1 per second). Values set before launch, see the round-3 pre-registration.
 # Measured 28 Nov on the server in training conditions (warm-up only, actor frozen, 16 workers, 208-240 episodes per
 # point): original policy 6.278 / 4.986 / 5.310 at 10 / 15 / 20 aircraft; the four B v2 policies at 20: 0.058 /
 # 0.086 / 0.121 / 0.088 -> target T = median 0.087; budget_k = original(N_k) x (T / original(20))^(k/3).

@@ -433,7 +433,7 @@ def pooled_panel(folder):
     return out
 
 
-# episode length per scenario short-name (must match CBF_EPLEN in repro.py)
+# episode length per scenario short-name (must match FILTER_EPLEN in repro.py)
 SCEN_EPLEN = {"single": 120, "seq": 200, "sequential": 200, "merge": 200, "split": 200}
 
 

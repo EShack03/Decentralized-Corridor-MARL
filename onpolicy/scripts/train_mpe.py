@@ -102,35 +102,34 @@ def parse_args(args, parser):
     help="Type of vehicle dynamics to use.")
     '''
 
-    # ---- Stages 3A/3B: CBF barrier in the training loop (all off by default, so
+    # ---- Stages 3A/3B: learned barrier in the training loop (all off by default, so
     # omitting these leaves training byte-for-byte identical to the baseline) ----
-    parser.add_argument("--cbf_train_barrier", action="store_true", default=False,
-                        help="Load the CBF barrier into the trainer so the in-loop "
-                        "filter and the reward shaping can use it (name kept for "
-                        "compatibility with the 3A/3B training commands; the barrier "
+    parser.add_argument("--load_barrier", "--cbf_train_barrier", action="store_true", default=False,
+                        help="Load the learned barrier into the trainer so the in-loop "
+                        "filter and the reward shaping can use it (the barrier "
                         "itself is not optimised).")
-    parser.add_argument("--cbf_barrier", type=str, default=None,
+    parser.add_argument("--barrier_path", "--cbf_barrier", type=str, default=None,
                         help="Path to the Stage-1 barrier .pt to load. If omitted, "
                         "the barrier is randomly initialised.")
-    parser.add_argument("--cbf_reward_coef", type=float, default=0.0,
+    parser.add_argument("--barrier_reward_coef", "--cbf_reward_coef", type=float, default=0.0,
                         help="lambda for barrier reward shaping (Part B). 0 = off.")
-    parser.add_argument("--cbf_reward_margin", type=float, default=2.0,
+    parser.add_argument("--barrier_reward_margin", "--cbf_reward_margin", type=float, default=2.0,
                         help="Shaping margin: penalise while h_ego < this value.")
-    parser.add_argument("--cbf_alpha", type=float, default=1.0,
+    parser.add_argument("--barrier_alpha", "--cbf_alpha", type=float, default=1.0,
                         help="alpha in the barrier condition h_dot + alpha*h >= 0.")
-    parser.add_argument("--cbf_hidden", type=int, default=64,
+    parser.add_argument("--barrier_hidden", "--cbf_hidden", type=int, default=64,
                         help="Hidden size of the barrier GNN.")
-    parser.add_argument("--cbf_layers", type=int, default=2,
+    parser.add_argument("--barrier_layers", "--cbf_layers", type=int, default=2,
                         help="Number of layers in the barrier GNN.")
-    parser.add_argument("--cbf_filter_in_loop",
+    parser.add_argument("--filter_in_loop", "--cbf_filter_in_loop",
                         type=lambda x: bool(strtobool(x)), default=True,
-                        help="Run the ego-frame CBF filter in the training "
+                        help="Run the ego-frame safety filter in the training "
                         "rollout (shielded RL, as in 3A). Set False to train "
                         "the policy with NO filter mask (pure reward-shaping "
-                        "ablation). Only has effect when --cbf_train_barrier.")
-    parser.add_argument("--cbf_filter_eps", type=float, default=0.0,
+                        "ablation). Only has effect when --load_barrier.")
+    parser.add_argument("--filter_in_loop_eps", "--cbf_filter_eps", type=float, default=0.0,
                         help="Slack eps in the filter's barrier-condition test.")
-    parser.add_argument("--cbf_neighbour_model", type=str, default="static",
+    parser.add_argument("--filter_neighbour_model", "--cbf_neighbour_model", type=str, default="static",
                         choices=["static", "constant_velocity"],
                         help="Neighbour motion the filter assumes over its "
                         "one-step lookahead. static keeps Stages 2/3A/3B "
@@ -147,6 +146,10 @@ def main(args):
     if all_args.env_name == "GraphMPE":
         from onpolicy.config import graph_config
         all_args, parser = graph_config(args, parser)
+    # [ES] added 15 Dec 2026: layout names used before the renaming still work (onpolicy/utils/old_names.py);
+    # here because graph_config parses the command line again
+    from onpolicy.utils import old_names
+    all_args.scenario_name = old_names.scenario(all_args.scenario_name)
 
     if all_args.algorithm_name in ["rmappo"]:
         assert (all_args.use_recurrent_policy or 
@@ -273,33 +276,33 @@ def main(args):
 
     runner = Runner(config)
 
-    # ---- Stage-3B: attach the ego-frame CBF safety filter to the runner ----
-    # Built AFTER the runner so it shares the trainer's cbf_barrier instance:
+    # ---- Stage-3B: attach the ego-frame safety filter to the runner ----
+    # Built AFTER the runner so it shares the trainer's barrier_path instance:
     # the filter and the reward shaping then use one and the same barrier.
-    if (getattr(all_args, "cbf_train_barrier", False) and
-            getattr(all_args, "cbf_filter_in_loop", True)):
-        from onpolicy.algorithms.utils.cbf_filter import (
-            EgoCBFFilter, build_primitive_table)
+    if (getattr(all_args, "load_barrier", False) and
+            getattr(all_args, "filter_in_loop", True)):
+        from onpolicy.algorithms.utils.safety_filter import (
+            EgoSafetyFilter, build_primitive_table)
         from multiagent.config import AirTaxiConfig as _AT
         prim_table = build_primitive_table(
             _AT.MOTION_PRIM_ACCEL_OPTIONS, _AT.MOTION_PRIM_ANGRATE_OPTIONS,
             _AT.ACCEL_MIN, _AT.ACCEL_MAX, _AT.ANGULAR_RATE_MAX)
-        runner.cbf_filter = EgoCBFFilter(
-            barrier=runner.trainer.cbf_barrier,
+        runner.safety_filter = EgoSafetyFilter(
+            barrier=runner.trainer.barrier_net,
             prim_table=prim_table,
             sep=_AT.COLLISION_DISTANCE,
             dt=_AT.DT,
             v_min=_AT.V_MIN, v_max=_AT.V_MAX,
-            alpha=getattr(all_args, "cbf_alpha", 1.0),
-            eps=getattr(all_args, "cbf_filter_eps", 0.0),
+            alpha=getattr(all_args, "barrier_alpha", 1.0),
+            eps=getattr(all_args, "filter_in_loop_eps", 0.0),
             num_agents=all_args.num_agents,
-            neighbour_model=getattr(all_args, "cbf_neighbour_model", "static"),
+            neighbour_model=getattr(all_args, "filter_neighbour_model", "static"),
             fallback="least_unsafe",
             device=device)
-        print(f"[3B] ego-frame CBF filter attached "
-              f"(neighbour_model={getattr(all_args, 'cbf_neighbour_model', 'static')}, "
-              f"alpha={getattr(all_args, 'cbf_alpha', 1.0)}, "
-              f"eps={getattr(all_args, 'cbf_filter_eps', 0.0)})")
+        print(f"[3B] ego-frame safety filter attached "
+              f"(neighbour_model={getattr(all_args, 'filter_neighbour_model', 'static')}, "
+              f"alpha={getattr(all_args, 'barrier_alpha', 1.0)}, "
+              f"eps={getattr(all_args, 'filter_in_loop_eps', 0.0)})")
 
     if all_args.verbose:
         print_box('Actor Network', 80)

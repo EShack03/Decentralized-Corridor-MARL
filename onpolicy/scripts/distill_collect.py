@@ -36,7 +36,7 @@ import numpy as np
 import torch
 
 from onpolicy.config import get_config
-from onpolicy.scripts.eval_mpe import make_render_env, parse_args, modify_args, _attach_cbf_eval
+from onpolicy.scripts.eval_mpe import make_render_env, parse_args, modify_args, _attach_safety_metrics
 
 SEP_KM = 0.1524      # separation standard (500 ft), for the loss-of-separation monitor only
 
@@ -77,35 +77,35 @@ def masked_argmax(logits, avail):
 
 # ---------------------------------------------------------------- filter mask (copy of the runner's block)
 def _filter_mask(runner, envs, node_obs, adj, available_actions, per_agent=False):
-    """Same computation as the single-policy render path in graph_mpe_runner.py (CBF eval filter block)."""
-    from onpolicy.algorithms.utils import cbf_eval_metrics as _cbfm
-    from onpolicy.algorithms.utils.cbf_filter import route_paths, route_paths_map
+    """Same computation as the single-policy render path in graph_mpe_runner.py (evaluation filter block)."""
+    from onpolicy.algorithms.utils import eval_metrics as _em
+    from onpolicy.algorithms.utils.safety_filter import route_paths, route_paths_map
     world = envs.envs[0].world
     wa = world.agents
     wstate = np.array([[a.state.p_pos[0], a.state.p_pos[1], float(a.state.theta), float(a.state.speed)]
                        for a in wa], dtype=np.float32)[None]
-    scen = runner.cbf_eval_scen
-    world_cbf, wtrue = world, None
-    sensing = getattr(runner, "cbf_sensing", None)
+    scen = runner.eval_scen
+    world_f, wtrue = world, None
+    sensing = getattr(runner, "sensing_model", None)
     if sensing is not None:
-        from onpolicy.algorithms.utils.cbf_sensing import SensedWorld
+        from onpolicy.algorithms.utils.sensing_model import SensedWorld
         wtrue = wstate
         wstate = sensing.apply(wtrue[0], parked=np.array([bool(getattr(a, "status", False)) for a in wa]))[None]
-        world_cbf = SensedWorld(world, wstate[0])
+        world_f = SensedWorld(world, wstate[0])
     win_tube = None
     try:
-        inc = _cbfm.in_corridor_flags(scen, world_cbf, wa)
+        inc = _em.in_corridor_flags(scen, world_f, wa)
         if inc is not None:
             win_tube = np.asarray(inc, dtype=bool)[None]
     except Exception:
         win_tube = None
     routes = None
-    nm = getattr(runner.cbf_eval_filter, "neighbour_model", "")
+    nm = getattr(runner.eval_filter, "neighbour_model", "")
     if nm == "route":
-        routes = [route_paths(scen, world_cbf)]
+        routes = [route_paths(scen, world_f)]
     elif nm == "route_map":
-        routes = [route_paths_map(scen, world_cbf)]
-    mask, no_safe = runner.cbf_eval_filter.masks_for_threads(
+        routes = [route_paths_map(scen, world_f)]
+    mask, no_safe = runner.eval_filter.masks_for_threads(
         np.concatenate(node_obs)[None], np.concatenate(adj)[None], wstate,
         agent_in_tube=win_tube, agent_active=np.array([not bool(a.status) for a in wa], dtype=bool)[None],
         agent_routes=routes, true_world_states=wtrue)
@@ -123,7 +123,7 @@ def main(argv):
     all_args = parse_args(argv, get_config())
     all_args = modify_args(all_args.model_dir, all_args)
     all_args.use_render = True
-    assert getattr(all_args, "cbf_filter", False), "the teacher needs the final filter flags (--cbf_eval --cbf_filter ...)"
+    assert getattr(all_args, "safety_filter", False), "the teacher needs the final filter flags (--safety_metrics --safety_filter ...)"
     torch.manual_seed(all_args.seed); np.random.seed(all_args.seed)
     torch.set_num_threads(1)
     rng = np.random.default_rng(all_args.seed + 7919)
@@ -132,9 +132,9 @@ def main(argv):
     from onpolicy.runner.shared.graph_mpe_runner import GMPERunner as Runner
     runner = Runner({"all_args": all_args, "envs": envs, "eval_envs": None, "num_agents": all_args.num_agents,
                      "device": torch.device("cpu"), "run_dir": None})
-    _attach_cbf_eval(runner, all_args, torch.device("cpu"))
-    import onpolicy.algorithms.utils.cbf_eval_metrics as _cbfm
-    runner.cbf_eval_scen = _cbfm.get_scenario(envs)
+    _attach_safety_metrics(runner, all_args, torch.device("cpu"))
+    import onpolicy.algorithms.utils.eval_metrics as _em
+    runner.eval_scen = _em.get_scenario(envs)
 
     teacher = runner.trainer.policy.actor            # the ORIGINAL weights (from --model_dir); never trained here
     teacher.eval()
@@ -164,10 +164,10 @@ def main(argv):
             avail[zero] = stop
             filt, ns = _filter_mask(runner, envs, node_obs, adj, avail.copy())
             no_safe += ns
-            o, no, ad, ai = np.concatenate(obs), np.concatenate(node_obs), np.concatenate(adj), np.concatenate(agent_id)
+            o, no, ad, aid = np.concatenate(obs), np.concatenate(node_obs), np.concatenate(adj), np.concatenate(agent_id)
             with torch.no_grad():
-                lt, h_t_new = actor_logits(teacher, o, no, ad, ai, h_t, masks)
-                ls, h_s_new = actor_logits(student, o, no, ad, ai, h_s, masks)
+                lt, h_t_new = actor_logits(teacher, o, no, ad, aid, h_t, masks)
+                ls, h_s_new = actor_logits(student, o, no, ad, aid, h_s, masks)
                 a_orig = masked_argmax(lt, avail).numpy()          # original policy, no filter
                 a_teach = masked_argmax(lt, filt).numpy()          # original policy + filter = label
                 a_stud = masked_argmax(ls, avail).numpy()          # student alone
@@ -187,7 +187,7 @@ def main(argv):
                 for j, kk in enumerate(k):
                     if kk != 0 and not np.array_equal(ad[kk], ad[0]):
                         ADJ.append(ad[kk].astype(np.float32)); aix[j] = len(ADJ) - 1
-                S["obs"].append(o[k]); S["node_obs"].append(no[k]); S["agent_id"].append(ai[k])
+                S["obs"].append(o[k]); S["node_obs"].append(no[k]); S["agent_id"].append(aid[k])
                 S["rnn"].append(h_s[k]); S["mask"].append(masks[k]); S["label"].append(a_teach[k])
                 S["orig_logits"].append(lt.numpy()[k]); S["interv"].append(interv[k])
                 S["w"].append((1.0 / pk[k]).astype(np.float32))

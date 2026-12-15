@@ -15,7 +15,7 @@
 #   train() / save()    hands the cost arrays to GR_MAPPO_Lag, and also saves
 #                       the cost critics and multiplier state
 #
-# The training filter is applied through the original hook: self.cbf_filter is
+# The training filter is applied through the original hook: self.safety_filter is
 # set to a small adapter whose masks() returns the masks computed in the
 # workers, so collect_with_mask applies them exactly as it applied the Stage-3B
 # filter (finished aircraft keep their stop-only mask). With --lag_filter False
@@ -86,7 +86,7 @@ class GMPERunnerLag(GMPERunner):
         self._pend_nosafe = np.zeros((E, N), bool)
         self._pend_safe1 = np.ones((E, N, self._n_act), np.float32)
         self._adapter = _WorkerMasks(self)
-        self.cbf_filter = self._adapter if (self.use_filter or self.warm_filter) else None
+        self.safety_filter = self._adapter if (self.use_filter or self.warm_filter) else None
         self.penalty = np.array([a.lag_penalty_sep, a.lag_penalty_corr], np.float32) \
             if a.lag_mode == "penalty" else None
         print(f"[lag] mode={a.lag_mode} filter={'on, horizon %d s' % a.lag_filter_horizon if self.use_filter else 'off'} "
@@ -131,7 +131,7 @@ class GMPERunnerLag(GMPERunner):
         on = self._filter_now()
         # filter off in training: the original hook sees a filter only during
         # warm-up (budget measurement), none afterwards
-        self.cbf_filter = self._adapter if on else None
+        self.safety_filter = self._adapter if on else None
         if "nosafe" in self.store:
             ns = self._pend_nosafe & self._pend_apply if self.teach else self._pend_nosafe
             self.store["nosafe"][step] = ns if on else False

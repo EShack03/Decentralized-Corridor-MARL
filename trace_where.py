@@ -2,7 +2,7 @@
 # ============================================================================
 # trace_where.py - WHERE along the corridor do unsuccessful aircraft leave it?
 # ----------------------------------------------------------------------------
-# Companion to analyse_traces.py (same cbf_traces/*.csv, same failure classes).
+# Companion to analyse_traces.py (same filter_traces/*.csv, same failure classes).
 # For every unsuccessful aircraft it finds the moment that decided the failure:
 #
 #   X1 / X2  left a corridor without a valid exit: the LAST step it was inside
@@ -16,7 +16,7 @@
 #   S1 / S2  entered a corridor through its side: the FIRST step inside it,
 #            i.e. how far along it cut in (s/L).
 #
-#   python trace_where.py                    # every run in cbf_traces/
+#   python trace_where.py                    # every run in filter_traces/
 #   python trace_where.py --match seqN20     # only file names containing this
 # Writes nothing; prints one table per run. Diagnostic only.
 # ============================================================================
@@ -72,9 +72,11 @@ def where(rows, cat):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dir", default="cbf_traces")
+    ap.add_argument("--dir", default="filter_traces")
     ap.add_argument("--match", default="")
     a = ap.parse_args()
+    if a.dir == "filter_traces" and not os.path.isdir(a.dir) and os.path.isdir("cbf_traces"):
+        a.dir = "cbf_traces"                      # traces written before the 15 Dec renaming
     files = sorted(p for p in glob.glob(os.path.join(a.dir, "*.csv")) if a.match in os.path.basename(p))
     runs = defaultdict(list)
     for p in files:

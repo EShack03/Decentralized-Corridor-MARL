@@ -67,30 +67,31 @@ class GR_MAPPO():
         else:
             self.value_normalizer = None
 
-        # ---- Stages 3A/3B: the CBF barrier used during training. Only built when
-        # --cbf_train_barrier is set; otherwise everything below is inert and
-        # training is unchanged. The SAME CBFGNN instance is shared with the
+        # ---- Stages 3A/3B: the learned barrier used during training. Only built when
+        # --load_barrier is set; otherwise everything below is inert and
+        # training is unchanged. The SAME BarrierGNN instance is shared with the
         # rollout filter (wired in train_mpe.py) and the reward shaping
-        # (graph_mpe_runner._cbf_shape_rewards), so all three read one barrier.
+        # (graph_mpe_runner._barrier_shape_rewards), so all three read one barrier.
         # The barrier is NOT optimised here: it keeps the Stage-1 weights it is
         # initialised from. (A barrier co-training loss was prototyped; it is not
         # reachable in this code because the replay buffer the runner builds does
         # not supply the next-step graphs it needs, and its logged loss was 0 for
         # the whole 3B run. See Code_Audit_and_Streamline_Plan section 3.) ----
-        self.cbf_train_barrier = getattr(args, "cbf_train_barrier", False)
-        self.cbf_barrier = None
-        if self.cbf_train_barrier:
-            from onpolicy.algorithms.utils.cbf_gnn import CBFGNN
-            self.cbf_max_edge = 2 * 1.60934           # COORDINATION_RANGE (km)
-            self.cbf_barrier = CBFGNN(
+        self.load_barrier = getattr(args, "load_barrier", False)
+        self.barrier_net = None
+        if self.load_barrier:
+            from onpolicy.algorithms.utils.barrier_gnn import BarrierGNN
+            self.barrier_max_edge = 2 * 1.60934           # COORDINATION_RANGE (km)
+            self.barrier_net = BarrierGNN(
                 node_obs_dim=7, edge_dim=1,
-                hidden_size=getattr(args, "cbf_hidden", 64),
-                num_layers=getattr(args, "cbf_layers", 2),
-                max_edge_dist=self.cbf_max_edge).to(self.device)
-            init_path = getattr(args, "cbf_barrier", None)
+                hidden_size=getattr(args, "barrier_hidden", 64),
+                num_layers=getattr(args, "barrier_layers", 2),
+                max_edge_dist=self.barrier_max_edge).to(self.device)
+            from onpolicy.utils import old_names      # [ES] 15 Dec: the pre-renaming file name still loads
+            init_path = getattr(args, "barrier_path", None)
             if init_path:
-                self.cbf_barrier.load_state_dict(
-                    torch.load(init_path, map_location=self.device))
+                self.barrier_net.load_state_dict(
+                    torch.load(old_names.path(init_path), map_location=self.device))
                 print(f"[3B] barrier initialised from {init_path}")
 
     def cal_value_loss(self, 

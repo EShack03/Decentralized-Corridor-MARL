@@ -35,14 +35,14 @@ def load(f):
     d["sense"] = z["sense"] if "sense" in z.files else None
     ex = d["meta"][5] if len(d["meta"]) > 5 else ""
     tok = ex.split(); val = lambda k: float(tok[tok.index(k) + 1]) if k in tok else 0.0
-    d["show_sense"] = d["sense"] is not None and (val("--cbf_sense_pos_sigma") > 0 or val("--cbf_sense_delay") > 0)
+    d["show_sense"] = d["sense"] is not None and (val("--sense_pos_sigma") > 0 or val("--sense_delay") > 0)
     d["seed"] = d["meta"][4] if len(d["meta"]) > 4 else "11"
     d["goals_visible"] = d["meta"][0] in ("three_phase_graph_sequential", "working_three_phase_graph") and d["goals"] is not None
     # an episode that ends early is followed by the simulator's automatic reset: aircraft never become active
     # again within an episode, so cut the recording where the number of active aircraft rises
     L0 = len(d["active"])
     sys.path.insert(0, str(ROOT)); _argv = sys.argv; sys.argv = ["x"]
-    import holiday_chain as H; sys.argv = _argv
+    import eval_settings as H; sys.argv = _argv
     eplen = H.eplen(d["meta"][0], int(d["meta"][1]))
     na = d["active"].sum(1); cut = np.where(np.diff(na) > 0)[0]
     if len(cut):

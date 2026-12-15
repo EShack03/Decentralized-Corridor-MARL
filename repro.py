@@ -61,15 +61,15 @@ METRIC_KEYS = ("Success rates mean", "Conformance C% Mean",
 
 
 # ============================================================================
-# CBF safety-layer evaluation (added) — tables used by the `reproduce` subcommand.
+# Safety-filter evaluation (added) — tables used by the `reproduce` subcommand.
 #
-# Every CBF run drives the SAME eval_mpe.py -> render() loop as `eval` above, so
+# Every safety-filter run drives the SAME eval_mpe.py -> render() loop as `eval` above, so
 # the original metrics (collisions/success/conformance) are identical by
 # construction. It adds the read-only severity metrics in every run, and the
-# CBF safety filter only when a filtered configuration is chosen. A no-filter
+# safety filter only when a filtered configuration is chosen. A no-filter
 # run of the original policy reproduces the `eval` numbers.
 # ============================================================================
-CBF_STAGES = {
+FILTER_STAGES = {
     # stage       weights folder                                   policy slug      default filter
     "original": dict(tag="s0",  policy="original",
                      weights="model_weights", filt="none"),
@@ -84,7 +84,7 @@ CBF_STAGES = {
                          "working_three_phase_graph", "rmappo",
                          "stage3b_full_v2", "run1", "models"), filt="cv"),
 }
-CBF_SCENARIOS = {
+FILTER_SCENARIOS = {
     "single":     "working_three_phase_graph",
     "sequential": "three_phase_graph_sequential",
     "merge":      "three_phase_graph_merge",
@@ -93,10 +93,10 @@ CBF_SCENARIOS = {
     "mergeseq":   "three_phase_graph_merge_sequential",
     "mergeseqhard": "three_phase_graph_merge_sequential_hard",
 }
-CBF_EPLEN = {"single": 120, "sequential": 200, "merge": 200, "combined": 200,
+FILTER_EPLEN = {"single": 120, "sequential": 200, "merge": 200, "combined": 200,
              "combinedfull": 200, "mergeseq": 200, "mergeseqhard": 200}
-CBF_FILTER_NEIGHBOUR = {"static": "static", "cv": "constant_velocity"}
-CBF_BARRIER_DEFAULT = "cbf_stage1_barrier.pt"
+FILTER_NEIGHBOUR = {"static": "static", "cv": "constant_velocity"}
+BARRIER_DEFAULT = "learned_barrier.pt"
 
 
 # ---------- helpers ----------
@@ -320,9 +320,9 @@ def cmd_eval(args):
     print("   Compare against the reference values in REPRODUCTION_GUIDE.md section 6.")
 
 
-# ---------- CBF eval command builder (added; used by `reproduce`) ----------
-def cbf_eval_cmd(py, stage, filt, scenario, n, eplen, episodes, seed, args):
-    """One eval_mpe.py command for a single density + seed, with the CBF metrics
+# ---------- Safety-filter eval command builder (added; used by `reproduce`) ----------
+def filter_eval_cmd(py, stage, filt, scenario, n, eplen, episodes, seed, args):
+    """One eval_mpe.py command for a single density + seed, with the safety metrics
     collector attached (and the safety filter attached only when filt != none).
     Drives the SAME render() loop as `eval`, with the SAME canonical protocol.
     `args` is the per-run shim built in cmd_reproduce."""
@@ -330,51 +330,51 @@ def cbf_eval_cmd(py, stage, filt, scenario, n, eplen, episodes, seed, args):
         py, "-u", "onpolicy/scripts/eval_mpe.py",
         "--model_dir", stage["weights"],
         "--env_name", "GraphMPE", "--algorithm_name", "rmappo",
-        "--scenario_name", CBF_SCENARIOS[scenario], "--dynamics_type", "air_taxi",
+        "--scenario_name", FILTER_SCENARIOS[scenario], "--dynamics_type", "air_taxi",
         "--num_agents", str(n), "--num_landmarks", str(n),
         "--world_size", str(args.world_size), "--episode_length", str(eplen),
         "--render_episodes", str(episodes), "--seed", str(seed),
         # canonical repro.py eval protocol (same flags `eval` passes)
         "--formation_type", "point", "--total_actions", "9", "--zeroshift", "10",
         "--use_dones", "False", "--ifi", "0.0", "--model_name", stage["tag"],
-        # CBF: always record the rich metrics; attach the filter only when filtering
-        "--cbf_eval",
-        "--cbf_barrier", args.barrier, "--cbf_alpha", str(args.alpha),
-        "--cbf_horizon", str(args.horizon), "--cbf_fallback", args.fallback,
+        # Always record the rich metrics; attach the filter only when filtering
+        "--safety_metrics",
+        "--barrier_path", args.barrier, "--barrier_alpha", str(args.alpha),
+        "--filter_horizon", str(args.horizon), "--filter_fallback", args.fallback,
         "--run_stage", stage["tag"], "--policy_slug", stage["policy"],
         "--eval_tag", stage["tag"],
     ]
     if getattr(args, "tanh", False):
         cmd += ["--use_ReLU"]   # [ES] added: store_false, i.e. Tanh (as trained)
     if filt != "none":
-        cmd += ["--cbf_filter",
-                "--cbf_neighbour_model", CBF_FILTER_NEIGHBOUR[filt]]
+        cmd += ["--safety_filter",
+                "--filter_neighbour_model", FILTER_NEIGHBOUR[filt]]
         # Rung-1 geometry-adaptive alpha (alpha-only ramp; horizon fixed).
         if getattr(args, "adaptive", False):
-            cmd += ["--cbf_adaptive",
-                    "--cbf_alpha_max", str(getattr(args, "alpha_max", 2.0)),
-                    "--cbf_ell_thresh", str(getattr(args, "ell_thresh", 0.32)),
-                    "--cbf_ell_hi", str(getattr(args, "ell_hi", 0.80)),
-                    "--cbf_heading_gate", str(getattr(args, "heading_gate", 0.6))]
+            cmd += ["--filter_adaptive",
+                    "--barrier_alpha_max", str(getattr(args, "alpha_max", 2.0)),
+                    "--filter_ell_thresh", str(getattr(args, "ell_thresh", 0.32)),
+                    "--filter_ell_hi", str(getattr(args, "ell_hi", 0.80)),
+                    "--filter_heading_gate", str(getattr(args, "heading_gate", 0.6))]
             _sr = getattr(args, "sense_range", None)
             if _sr is not None:
-                cmd += ["--cbf_sense_range", str(_sr)]
+                cmd += ["--filter_adaptive_range", str(_sr)]
         if getattr(args, "adaptive_horizon", False):
-            cmd += ["--cbf_adaptive_horizon",
-                    "--cbf_h_min", str(getattr(args, "h_min", 1))]
+            cmd += ["--filter_adaptive_horizon",
+                    "--filter_h_min", str(getattr(args, "h_min", 1))]
         if getattr(args, "gap_guard", False):
-            cmd += ["--cbf_gap_guard"]   # Variant 1 junction gap guard
+            cmd += ["--filter_gap_guard"]   # Variant 1 junction gap guard
         if getattr(args, "ignore_parked", False):
-            cmd += ["--cbf_ignore_parked"]   # drop parked aircraft from the filter
+            cmd += ["--filter_ignore_parked"]   # drop parked aircraft from the filter
         _ss = float(getattr(args, "sep_scale", 1.0))
         if _ss != 1.0:
-            cmd += ["--cbf_sep_scale", str(_ss)]   # filter separation buffer
+            cmd += ["--filter_sep_scale", str(_ss)]   # filter separation buffer
         if getattr(args, "barrier_off", False):
             # ablation: eps so large the barrier test always passes, leaving only
             # the predicted 152 m separation test (+ ramp, guard, fallback).
-            cmd += ["--cbf_eps", "1000"]
+            cmd += ["--barrier_eps", "1000"]
     if getattr(args, "show", False):
-        cmd += ["--cbf_show"]
+        cmd += ["--draw_frames"]
     return cmd
 
 
@@ -383,7 +383,7 @@ def cbf_eval_cmd(py, stage, filt, scenario, n, eplen, episodes, seed, args):
 # weights, so the order of thinking (Stage 2 -> horizon behaviour -> 3A failure ->
 # 3B fix) is re-established on the robust/consistent harness. No training: the
 # policy/barrier checkpoints are the design-history artifacts and are reused, not
-# regenerated. Every run goes through the same cbf_eval_cmd -> render() path, so
+# regenerated. Every run goes through the same filter_eval_cmd -> render() path, so
 # the baseline rows are identical by construction. Default 1 seed
 # (fast logical check); pass --num_seeds 3 for the final error-bar data.
 #
@@ -398,8 +398,8 @@ def cbf_eval_cmd(py, stage, filt, scenario, n, eplen, episodes, seed, args):
 # policy checkpoints — the design-history artifacts; reused, NEVER retrained
 REPRO_POLICIES = {
     "original": dict(weights="model_weights",             policy="original"),
-    "s3A":      dict(weights=CBF_STAGES["s3A"]["weights"], policy="shielded-train"),
-    "s3B":      dict(weights=CBF_STAGES["s3B"]["weights"], policy="shaped-train"),
+    "s3A":      dict(weights=FILTER_STAGES["s3A"]["weights"], policy="shielded-train"),
+    "s3B":      dict(weights=FILTER_STAGES["s3B"]["weights"], policy="shaped-train"),
 }
 REPRO_HORIZONS = [1, 2, 3]
 REPRO_NS = [5, 8, 10]
@@ -498,7 +498,7 @@ def _repro_matrix(phase, horizons=None, filters=None, alphas=None, ns=None):
             add(f"TR_h{ht}", "s3B", "cv", n, h=ht)
     if phase == "mergefix":  # opt-in only; NOT part of `all`
         # Deployed policy (3B + CV) swept over a horizon x alpha grid to see how
-        # much of the merge completion collapse (a CBF liveness/deadlock failure)
+        # much of the merge completion collapse (a liveness/deadlock failure of the filter)
         # a pure parameter change buys back: SHORTER horizon = less pre-emptive
         # masking, HIGHER alpha = more permissive barrier. Run with
         # --scenario merge. Grid set by --horizons / --alphas (and --Ns to triage
@@ -548,7 +548,7 @@ def cmd_reproduce(args):
     ensure_repo_root()
     py = need_venv()
     scenario = args.scenario
-    eplen = args.episode_length or CBF_EPLEN[scenario]
+    eplen = args.episode_length or FILTER_EPLEN[scenario]
     if args.seeds:
         seeds = [int(x) for x in args.seeds.split(",") if x.strip() != ""]
     else:
@@ -639,7 +639,7 @@ def cmd_reproduce(args):
             barrier_off=getattr(args, "barrier_off", False),
             sep_scale=getattr(args, "sep_scale", 1.0),
             tanh=getattr(args, "tanh", False))
-        cmd = [str(c) for c in cbf_eval_cmd(py, st, spec["filt"], scenario,
+        cmd = [str(c) for c in filter_eval_cmd(py, st, spec["filt"], scenario,
                spec["n"], eplen, args.episodes, s, shim)]
         # full tag (incl. _nobar/_gap/_ip suffixes) + scenario, so logs from
         # different variants or scenarios never overwrite each other.
@@ -756,7 +756,7 @@ def main():
                             "transfer", "mergefix", "adaptive", "adaptive_h",
                             "headline"],
                    default="all", help="which part of the chain to run")
-    r.add_argument("--scenario", choices=list(CBF_SCENARIOS.keys()),
+    r.add_argument("--scenario", choices=list(FILTER_SCENARIOS.keys()),
                    default="sequential", help="canonical chain scenario")
     r.add_argument("--episodes", type=int, default=50, help="episodes per run")
     r.add_argument("--seed", type=int, default=1, help="first seed")
@@ -769,7 +769,7 @@ def main():
                    help="restrict neighbour models in the filtered phases "
                         "(stage2/horizon/horizon3b), e.g. 'cv' for CV-only or "
                         "'static,cv' (default: both)")
-    r.add_argument("--alpha", type=float, default=1.0, help="CBF class-K gain")
+    r.add_argument("--alpha", type=float, default=1.0, help="barrier class-K gain")
     r.add_argument("--alphas", type=str, default="",
                    help="alpha grid for the mergefix phase, e.g. '1.0,1.5,2.0' "
                         "(default: 1.0,1.5,2.0)")
@@ -778,7 +778,7 @@ def main():
                         "one density first (default: 5,8,10)")
     r.add_argument("--fallback", choices=["least_unsafe", "unfiltered"],
                    default="least_unsafe")
-    r.add_argument("--barrier", type=str, default=CBF_BARRIER_DEFAULT)
+    r.add_argument("--barrier", type=str, default=BARRIER_DEFAULT)
     r.add_argument("--world_size", type=float, default=5.0)
     r.add_argument("--episode_length", type=int, default=None,
                    help="override; default per-scenario (single=120, else=200)")
@@ -820,7 +820,7 @@ def main():
                    help="ablation: the filter keeps sep_scale x 152.4 m (safety "
                         "buffer); the LoS metric is unchanged. Tag suffix _sep<v>.")
     r.add_argument("--barrier_off", action="store_true",
-                   help="ablation: switch the learned-barrier test off (--cbf_eps "
+                   help="ablation: switch the learned-barrier test off (--barrier_eps "
                         "1000) so only the predicted separation test remains. "
                         "The tag gets a _nobar suffix.")
     r.add_argument("--ignore_parked", action="store_true",
@@ -845,7 +845,7 @@ def main():
                    help="print the full run matrix + commands, execute nothing")
     r.add_argument("--show", action="store_true",
                    help="draw the live per-step render window while evaluating "
-                        "(passes --cbf_show). For visually sanity-checking a "
+                        "(passes --draw_frames). For visually sanity-checking a "
                         "scenario; use with a single config and few episodes, "
                         "e.g. --phase adaptive_h --episodes 2 --show. Metrics are "
                         "identical either way; this only controls the display.")

@@ -36,7 +36,7 @@
 # step that ended the episode).
 #
 # [ES] 18 Nov: --lag_filter_kind final builds the project's FINAL filter instead, through
-# eval_mpe._attach_cbf_eval with the same flags the evaluations use (route-map prediction, exact move
+# eval_mpe._attach_safety_metrics with the same flags the evaluations use (route-map prediction, exact move
 # model, x1.2 margin, 3 s, parked ignored, no barrier, Kalman + ground velocity at zero noise), and
 # computes its masks with the same code path as the evaluation runner (distill_collect._filter_mask).
 #
@@ -85,7 +85,7 @@ class CostMaskEnv:
         self.filter_prob = float(getattr(args, "lag_filter_prob", 1.0))
         self.teach = self.filter_on and self.filter_prob < 1.0
         self.warm_apply = int(getattr(args, "lag_warmup", 0))
-        # [ES] 27 Nov (v3, arm C "judge only"): --lag_warm_filter False keeps the filter out of flight in the warm-up
+        # [ES] 27 Nov (round 3, arm C "judge only"): --lag_warm_filter False keeps the filter out of flight in the warm-up
         # too, so with --lag_filter_prob 0 it never flies an aircraft: it only computes its masks (the teacher's
         # target). Default True = unchanged.
         if not bool(getattr(args, "lag_warm_filter", True)):
@@ -101,22 +101,23 @@ class CostMaskEnv:
                 self.final_m1, need_1 = True, False
         if need_h or need_1:
             torch.set_num_threads(1)
-            from onpolicy.algorithms.utils.cbf_gnn import CBFGNN
-            from onpolicy.algorithms.utils.cbf_filter import (
-                CBFSafetyFilter, build_primitive_table)
+            from onpolicy.algorithms.utils.barrier_gnn import BarrierGNN
+            from onpolicy.algorithms.utils.safety_filter import (
+                SafetyFilter, build_primitive_table)
             dev = torch.device("cpu")
             prim = build_primitive_table(N_ACCEL, N_ANGRATE, ACCEL_MIN, ACCEL_MAX,
                                          ANG_RATE_MAX)
-            barrier = CBFGNN(node_obs_dim=7, edge_dim=1,
-                             hidden_size=getattr(args, "cbf_hidden", 64),
-                             num_layers=getattr(args, "cbf_layers", 2),
+            barrier = BarrierGNN(node_obs_dim=7, edge_dim=1,
+                             hidden_size=getattr(args, "barrier_hidden", 64),
+                             num_layers=getattr(args, "barrier_layers", 2),
                              max_edge_dist=MAX_EDGE).to(dev)
-            path = getattr(args, "lag_barrier", "cbf_stage1_barrier.pt")
+            from onpolicy.utils.old_names import path as _old_path   # the pre-15-Dec file name still loads
+            path = _old_path(getattr(args, "lag_barrier", "learned_barrier.pt"))
             barrier.load_state_dict(torch.load(path, map_location=dev))
             barrier.eval()
 
             def make(h):
-                return CBFSafetyFilter(
+                return SafetyFilter(
                     barrier=barrier, prim_table=prim, sep=SEP_KM, dt=DT,
                     v_min=V_MIN, v_max=V_MAX, alpha=1.0, eps=0.0, horizon=h,
                     fallback="least_unsafe", num_agents=args.num_agents,
@@ -152,23 +153,23 @@ class CostMaskEnv:
                 for _ in self.env.adj_observation_space]
 
     # final filter (identical construction and mask path to the evaluations) -----------------
-    FINAL_FLAGS = ["--cbf_eval", "--cbf_barrier", "cbf_stage1_barrier.pt", "--cbf_alpha", "1.0", "--cbf_horizon", "3",
-                   "--cbf_fallback", "least_unsafe", "--cbf_filter", "--cbf_neighbour_model", "route_map",
-                   "--cbf_ignore_parked", "--cbf_no_barrier", "--cbf_sep_scale", "1.2", "--cbf_route_variant", "fix",
-                   "--cbf_exact_dynamics", "--cbf_sense_ground_vel", "--cbf_sense_pos_sigma", "0", "--cbf_sense_vel_sigma", "0",
-                   "--cbf_sense_delay", "0", "--cbf_sense_kalman", "--cbf_sense_compensate"]
+    FINAL_FLAGS = ["--safety_metrics", "--barrier_path", "learned_barrier.pt", "--barrier_alpha", "1.0", "--filter_horizon", "3",
+                   "--filter_fallback", "least_unsafe", "--safety_filter", "--filter_neighbour_model", "route_map",
+                   "--filter_ignore_parked", "--filter_no_barrier", "--filter_sep_scale", "1.2", "--filter_route_variant", "fix",
+                   "--filter_exact_dynamics", "--sense_ground_vel", "--sense_pos_sigma", "0", "--sense_vel_sigma", "0",
+                   "--sense_delay", "0", "--sense_kalman", "--sense_compensate"]
 
     def _build_final(self, args):
         import types, io, contextlib
         torch.set_num_threads(1)
         from onpolicy.config import get_config
-        from onpolicy.scripts.eval_mpe import parse_args as _eval_parse, _attach_cbf_eval
+        from onpolicy.scripts.eval_mpe import parse_args as _eval_parse, _attach_safety_metrics
         ea = _eval_parse(self.FINAL_FLAGS + ["--num_agents", str(args.num_agents), "--seed", str(args.seed),
                                              "--env_name", "GraphMPE", "--scenario_name", args.scenario_name], get_config())
         shim = types.SimpleNamespace()
         with contextlib.redirect_stdout(io.StringIO()):
-            _attach_cbf_eval(shim, ea, torch.device("cpu"))
-        shim.cbf_eval_scen = self._scen()
+            _attach_safety_metrics(shim, ea, torch.device("cpu"))
+        shim.eval_scen = self._scen()
         self.final = shim
         self._envs_shim = types.SimpleNamespace(envs=[self.env])
 
@@ -312,9 +313,9 @@ class CostMaskEnv:
             self.apply = np.ones(n, bool) if self.episode < self.warm_apply else self._rng.random(n) < self.filter_prob
         self._off = np.zeros(len(self._agents()), dtype=bool)
         if self.final is not None:
-            if getattr(self.final, "cbf_sensing", None) is not None:
-                self.final.cbf_sensing.reset()          # a new episode starts a new track
-            self.final.cbf_eval_scen = self._scen()
+            if getattr(self.final, "sensing_model", None) is not None:
+                self.final.sensing_model.reset()          # a new episode starts a new track
+            self.final.eval_scen = self._scen()
         if self._last_info is not None:              # auto-reset inside a step
             mh, ns, m1 = self._masks(node_obs_n, adj_n)
             self._put_masks(self._last_info, mh, ns, m1)

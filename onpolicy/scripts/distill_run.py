@@ -36,10 +36,10 @@ BASE = ("--model_dir {md} --env_name GraphMPE --algorithm_name rmappo --dynamics
         "--num_landmarks {n} --world_size 5.0 --episode_length {L} --render_episodes {E} --seed {seed} "
         "--formation_type point --total_actions 9 --zeroshift 10 --use_dones False --ifi 0.0 --use_ReLU "
         "--scenario_name {sc} --policy_slug original")
-FILTER = (" --cbf_eval --cbf_barrier cbf_stage1_barrier.pt --cbf_alpha 1.0 --cbf_horizon 3 --cbf_fallback least_unsafe"
-          " --cbf_filter --cbf_neighbour_model route_map --cbf_ignore_parked --cbf_no_barrier --cbf_sep_scale 1.2"
-          " --cbf_route_variant fix --cbf_exact_dynamics --cbf_sense_ground_vel --cbf_sense_pos_sigma 0"
-          " --cbf_sense_vel_sigma 0 --cbf_sense_delay 0 --cbf_sense_kalman --cbf_sense_compensate")
+FILTER = (" --safety_metrics --barrier_path learned_barrier.pt --barrier_alpha 1.0 --filter_horizon 3 --filter_fallback least_unsafe"
+          " --safety_filter --filter_neighbour_model route_map --filter_ignore_parked --filter_no_barrier --filter_sep_scale 1.2"
+          " --filter_route_variant fix --filter_exact_dynamics --sense_ground_vel --sense_pos_sigma 0"
+          " --sense_vel_sigma 0 --sense_delay 0 --sense_kalman --sense_compensate")
 
 
 def run(cmd, log):

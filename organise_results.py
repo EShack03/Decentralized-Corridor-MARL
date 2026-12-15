@@ -44,6 +44,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from onpolicy.utils import old_names   # noqa: E402
+
 DEST = Path("run_results")
 
 NAME = re.compile(
@@ -62,32 +65,35 @@ SCEN = {
     "three_phase_graph_merge_angle90": "merge90",
     "three_phase_graph_merge_angle180": "merge180",
     "three_phase_graph_merge_unbalanced": "unbalanced",
-    "three_phase_graph_vertiport": "vertiport",
-    "three_phase_graph_river2way": "river2way",
+    "three_phase_graph_merge_uturn": "vertiport",
+    "three_phase_graph_two_way_river": "river2way",
     "three_phase_graph_triple_merge": "triplemerge",
-    "three_phase_graph_ladder": "ladder",
-    "three_phase_graph_branch": "branch",
+    "three_phase_graph_successive_joins": "ladder",
+    "three_phase_graph_branching_trunk": "branch",
     "three_phase_graph_sequential_narrow": "seq_narrow",
-    "three_phase_graph_seqmix_none": "seqmix_none",
-    "three_phase_graph_seqmix_g": "seqmix_g",
-    "three_phase_graph_seqmix_s": "seqmix_s",
-    "three_phase_graph_seqmix_w": "seqmix_w",
-    "three_phase_graph_seqmix_gs": "seqmix_gs",
-    "three_phase_graph_seqmix_gw": "seqmix_gw",
-    "three_phase_graph_seqmix_sw": "seqmix_sw",
-    "three_phase_graph_seqmix_gsw": "seqmix_gsw",
+    "three_phase_graph_sequential_factorial_none": "seqmix_none",
+    "three_phase_graph_sequential_factorial_g": "seqmix_g",
+    "three_phase_graph_sequential_factorial_s": "seqmix_s",
+    "three_phase_graph_sequential_factorial_w": "seqmix_w",
+    "three_phase_graph_sequential_factorial_gs": "seqmix_gs",
+    "three_phase_graph_sequential_factorial_gw": "seqmix_gw",
+    "three_phase_graph_sequential_factorial_sw": "seqmix_sw",
+    "three_phase_graph_sequential_factorial_gsw": "seqmix_gsw",
     "three_phase_graph_sequential_hidegoals": "seq_hidegoals",
     "working_three_phase_graph_hidegoals": "single_hidegoals",
-    "three_phase_graph_seqmix_none_hidegoals": "seqmix_none_hidegoals",
-    "three_phase_graph_seqmix_g_hidegoals": "seqmix_g_hidegoals",
-    "three_phase_graph_seqmix_s_hidegoals": "seqmix_s_hidegoals",
-    "three_phase_graph_seqmix_w_hidegoals": "seqmix_w_hidegoals",
-    "three_phase_graph_seqmix_gs_hidegoals": "seqmix_gs_hidegoals",
-    "three_phase_graph_seqmix_gw_hidegoals": "seqmix_gw_hidegoals",
-    "three_phase_graph_seqmix_sw_hidegoals": "seqmix_sw_hidegoals",
-    "three_phase_graph_seqmix_gsw_hidegoals": "seqmix_gsw_hidegoals",
+    "three_phase_graph_sequential_factorial_none_hidegoals": "seqmix_none_hidegoals",
+    "three_phase_graph_sequential_factorial_g_hidegoals": "seqmix_g_hidegoals",
+    "three_phase_graph_sequential_factorial_s_hidegoals": "seqmix_s_hidegoals",
+    "three_phase_graph_sequential_factorial_w_hidegoals": "seqmix_w_hidegoals",
+    "three_phase_graph_sequential_factorial_gs_hidegoals": "seqmix_gs_hidegoals",
+    "three_phase_graph_sequential_factorial_gw_hidegoals": "seqmix_gw_hidegoals",
+    "three_phase_graph_sequential_factorial_sw_hidegoals": "seqmix_sw_hidegoals",
+    "three_phase_graph_sequential_factorial_gsw_hidegoals": "seqmix_gsw_hidegoals",
     "three_phase_graph_sequential_entrygoal_hidegoals": "seq_entrygoal_hidegoals",
 }
+# [ES] 15 Dec 2026: results recorded before the renaming carry the old layout names (vertiport, ladder,
+# river2way, branch, seqmix_*); both names give the folder / label the results were first filed under.
+SCEN.update({_old: SCEN[_new] for _old, _new in old_names.SCENARIOS.items() if _new in SCEN})
 
 # whole legacy folders -> new home (moved file by file, keeping sub-folders)
 LEGACY = {
@@ -127,7 +133,7 @@ files them here (re-run it after each batch). Folder numbers follow the Run Resu
 | `12_ablations/<scenario>/` | alpha cap, sensing range, separation buffer (`_amax`, `_sr`, `_sep`) | 2.10-2.11 |
 | `14_policy_swap/<scenario>/` | a policy run under another configuration's filter (`_orig`), incl. the **final filter F0** with the original policy | 2.10-2.12 |
 | `15_tanh/<scenario>/` | original policy evaluated with Tanh hidden activations, as it was trained (`_tanh`); earlier runs used ReLU | 2.15 onwards |
-| `16_new_scenarios/<scenario>/` | new layouts (`NS_` tags, Tanh): sequential with the target at corridor 2's entrance, crossing, merge at 90/180 deg, unbalanced bunched merge, vertiport turnaround; held-out realistic layouts (two-way river, triple merge, successive joins, branching trunk) | 2.16 |
+| `16_new_scenarios/<scenario>/` | new layouts (`NS_` tags, Tanh): sequential with the target at corridor 2's entrance, crossing, merge at 90/180 deg, unbalanced bunched merge, merge-U-turn (folder `vertiport`); held-out realistic layouts (two-way river `river2way`, triple merge, successive joins `ladder`, branching trunk `branch`). Folders keep the layout names the results were first filed under (layout files renamed 15 Dec 2026, see onpolicy/utils/old_names.py) | 2.16 |
 | `_superseded/` | config-bug era, early smoke runs, superseded sweeps | provenance doc |
 | `manifests/` | run lists written by `repro.py reproduce` (local only, not in git) | - |
 

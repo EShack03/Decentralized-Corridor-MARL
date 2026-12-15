@@ -1,9 +1,9 @@
-"""[ES] added: triple merge onto a final approach (held-out realistic layout, 12 Nov 2026).
+"""[ES] added: triple merge onto one merged corridor (held-out realistic layout, 12 Nov 2026).
 
-Vertiport arrivals: three inbound routes, 2.6 km long and 300 m wide, travelling at
-60, 0 and -60 deg to the final-approach axis, converge on one merge point (each arm
-ends 0.35 km short of it so the arms do not overlap) and continue down one final
-approach (400 m wide, 2.3 km, starting 0.167 km past the merge point). One third of
+Three inbound routes, 2.6 km long and 300 m wide, travelling at 60, 0 and -60 deg
+to the merged corridor's axis, converge on one merge point (each arm
+ends 0.35 km short of it so the arms do not overlap) and continue down one merged
+corridor (400 m wide, 2.3 km, starting 0.167 km past the merge point). One third of
 the aircraft per arm, queued 0.914 km apart behind each arm.
 
 Questions it answers: three streams sequenced onto one bottleneck, no merge steeper

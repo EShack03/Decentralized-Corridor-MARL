@@ -1,11 +1,12 @@
 """Record one evaluation episode (positions, headings, status, policy-preferred vs executed move) for videos.
 Runs the project's own eval_mpe.py unchanged; hooks are read-only wrappers installed in this process only.
 Usage (from the repo root, with the repo's Python): python video_tools/record.py OUT.npz LAYOUT N SLUG MODEL_DIR {alone|filter|alone_relu} [TEST_SEED (default 11)] [EXTRA FLAGS...]
-  LAYOUT: a key of holiday_chain.SC (seq, single, merge, mergeseq, vertiport, unbal, river, triple, ladder, branch)
+  LAYOUT: a key of eval_settings.SC (seq, single, merge, mergeseq, merge_uturn, unbal, river, triple, joins, branch),
+          or any layout (scenario) file name
   MODEL_DIR: model_weights for the original policy, or a trained policy's folder (e.g. model_weights_lag/lag_orig3/seed3)
   alone = no filter; filter = the final filter; alone_relu = no filter with the released ReLU evaluation
 Extra flags are appended last, so they override earlier values (argparse keeps the last occurrence),
-e.g. "--cbf_sense_pos_sigma 50 --cbf_sense_vel_sigma 3 --cbf_sense_delay 1" (units m, m/s, s) for 50 m position error,
+e.g. "--sense_pos_sigma 50 --sense_vel_sigma 3 --sense_delay 1" (units m, m/s, s) for 50 m position error,
 3 m/s velocity error and a 1 s delay seen by the filter; add "--policy_sense" so the policy sees the same imperfect picture.
 Side effects: the evaluation writes its usual result .txt and per-episode .csv into the repo root; this script moves
 them into OUT's folder (eval_files/) so organise_results.py never files them as results. Small VIDA_/VIDF_ CSV files
@@ -18,11 +19,11 @@ out, lay, n, slug, md, mode = str(Path(sys.argv[1]).resolve()), sys.argv[2], int
 seed = int(sys.argv[7]) if len(sys.argv) > 7 else 11
 extra = " ".join(sys.argv[8:])
 sys.argv = ["x"]
-import holiday_chain as H
+import eval_settings as H
 from onpolicy.algorithms import graph_MAPPOPolicy as GP
-from onpolicy.algorithms.utils import cbf_eval_metrics as CM
+from onpolicy.algorithms.utils import eval_metrics as CM
 REC = {"pos": [], "theta": [], "active": [], "calls": [], "steps_calls": [], "tubes": None, "goals": [], "sense": [], "sense_steps": []}
-from onpolicy.algorithms.utils import cbf_sensing as CS
+from onpolicy.algorithms.utils import sensing_model as CS
 ap0 = CS.SensingModel.apply
 def ap(self, wstate, *a, **k):              # read-only: keep a copy of the sensed positions
     out = ap0(self, wstate, *a, **k)
@@ -35,7 +36,7 @@ def act(self, *a, **k):
     REC["calls"].append(np.asarray(actions.detach().cpu().numpy() if hasattr(actions, "detach") else actions).reshape(-1).copy())
     return actions, rnn
 GP.GR_MAPPOPolicy.act = act
-step0 = CM.CBFEvalCollector.step
+step0 = CM.EvalCollector.step
 def step(self, world_agents, scen, world):
     if REC["tubes"] is None:
         tubes = []
@@ -54,10 +55,10 @@ def step(self, world_agents, scen, world):
     REC["steps_calls"].append(list(REC["calls"])); REC["calls"].clear()
     REC["sense_steps"].append(REC["sense"][-1] if REC["sense"] else None); REC["sense"].clear()
     return step0(self, world_agents, scen, world)
-CM.CBFEvalCollector.step = step
+CM.EvalCollector.step = step
 spec = importlib.util.spec_from_file_location("eval_mpe", str(ROOT / "onpolicy/scripts/eval_mpe.py"))
 ev = importlib.util.module_from_spec(spec); spec.loader.exec_module(ev)
-flags = "" if mode.startswith("alone") else H.FINAL + " --cbf_log_interventions"
+flags = "" if mode.startswith("alone") else H.FINAL + " --filter_log_interventions"
 sc = H.SC.get(lay, lay); el = H.eplen(lay if lay in H.SC else "seq", n)
 tag = "VIDA_tanh" if mode == "alone" else "VIDF_tanh"
 argv = (H.BASE.format(md=md, sc=sc, n=n, L=el, E=1, s=seed, t=tag, slug=slug) + flags + " " + extra).split()

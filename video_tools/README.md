@@ -8,13 +8,14 @@ Two steps: record an episode, then render one or more recordings into an MP4. Bo
 python video_tools/record.py OUT.npz LAYOUT N SLUG MODEL_DIR MODE [TEST_SEED] [EXTRA FLAGS]
 ```
 
-- `LAYOUT`: seq, single, merge, mergeseq, vertiport (the merge-U-turn), unbal, river, triple, ladder (successive joins), branch
+- `LAYOUT`: seq, single, merge, mergeseq, merge_uturn, unbal (unbalanced merge), river (two-way river), triple (triple merge),
+  joins (successive joins), branch (branching trunk), or any layout file name. The keys used before 15 Dec (`vertiport`, `ladder`) still work.
 - `N`: number of aircraft
 - `SLUG`: a short name for the policy, e.g. `original`
 - `MODEL_DIR`: `model_weights` for the original policy, or a trained policy's folder, e.g. `model_weights_lag/lag_orig3/seed3`
 - `MODE`: `alone` (no filter), `filter` (the final filter), `alone_relu` (no filter, released ReLU evaluation)
 - `TEST_SEED`: default 11. The recording is the first episode of an evaluation run at that seed.
-- `EXTRA FLAGS`: anything the evaluation accepts, appended last, e.g. `--cbf_sense_pos_sigma 50 --cbf_sense_vel_sigma 3 --cbf_sense_delay 1`
+- `EXTRA FLAGS`: anything the evaluation accepts, appended last, e.g. `--sense_pos_sigma 50 --sense_vel_sigma 3 --sense_delay 1`
   (units m, m/s and s: 50 m position error, 3 m/s velocity error, 1 s delay, seen by the filter; add `--policy_sense` so the
   policy flies on the same imperfect picture). The faint markers for sensed positions are then drawn.
 

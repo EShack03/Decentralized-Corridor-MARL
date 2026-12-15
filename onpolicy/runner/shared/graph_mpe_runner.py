@@ -18,7 +18,7 @@ def _t2n(x):
 	return x.detach().cpu().numpy()
 
 
-def _cbf_trace_rows(world, scen, episode, step, writer, sep=0.1524):
+def _filter_trace_rows(world, scen, episode, step, writer, sep=0.1524):
 	"""Diagnostic logger: one row per agent per step, for locating where the
 	sequential-corridor conflict happens relative to physical corridor
 	membership. Columns: current_tube (assigned corridor), s_along (progress
@@ -98,51 +98,51 @@ class GMPERunner(Runner):
 		# Stage 3A showed that a filter alone during training lets the policy
 		# offload safety onto it; the shaping penalty makes the policy itself
 		# responsible. Whether the filter also runs in the loop is set by
-		# --cbf_filter_in_loop in train_mpe.py (see collect_with_mask).
-		self.cbf_reward_coef = getattr(self.all_args, "cbf_reward_coef", 0.0)
-		self.cbf_reward_margin = getattr(self.all_args, "cbf_reward_margin", 2.0)
-		self._cbf_shape_on = (self.cbf_reward_coef > 0.0 and
-							getattr(self.trainer, "cbf_barrier", None) is not None)
-		self._cbf_log_ctr = 0
-		if self._cbf_shape_on:
-			print(f"[3B] reward shaping ON: coef={self.cbf_reward_coef} "
-				f"margin={self.cbf_reward_margin}")
+		# --filter_in_loop in train_mpe.py (see collect_with_mask).
+		self.barrier_reward_coef = getattr(self.all_args, "barrier_reward_coef", 0.0)
+		self.barrier_reward_margin = getattr(self.all_args, "barrier_reward_margin", 2.0)
+		self._barrier_shape_on = (self.barrier_reward_coef > 0.0 and
+							getattr(self.trainer, "barrier_net", None) is not None)
+		self._shape_log_ctr = 0
+		if self._barrier_shape_on:
+			print(f"[3B] reward shaping ON: coef={self.barrier_reward_coef} "
+				f"margin={self.barrier_reward_margin}")
 
-		# The ego-frame safety filter (EgoCBFFilter) is attached here by
+		# The ego-frame safety filter (EgoSafetyFilter) is attached here by
 		# train_mpe.py AFTER the runner is built, so it can share this runner's
-		# trainer.cbf_barrier instance (filter and shaping use one barrier).
-		# None => no filter in the loop (baseline, or --cbf_filter_in_loop False).
+		# trainer.barrier_net instance (filter and shaping use one barrier).
+		# None => no filter in the loop (baseline, or --filter_in_loop False).
 		# See collect_with_mask for where it is applied.
-		self.cbf_filter = None
-		self._cbf_filter_log_ctr = 0
+		self.safety_filter = None
+		self._filter_log_ctr = 0
 
-	def _cbf_shape_rewards(self, rewards, node_obs, adj, agent_id):
+	def _barrier_shape_rewards(self, rewards, node_obs, adj, agent_id):
 		"""Subtract the barrier proximity penalty from per-agent rewards.
 		rewards: (n_rollout_threads, num_agents) as returned by env.step
 		(i.e. BEFORE the [:, :, np.newaxis] expansion). Returns same shape.
 		Uses the trainer's barrier (the same instance as the in-loop filter).
 		Safe (h large positive) -> zero penalty; as h falls below the
 		margin the penalty grows, hitting hardest as the agent nears h=0."""
-		if not self._cbf_shape_on:
+		if not self._barrier_shape_on:
 			return rewards
 		nt, na = self.n_rollout_threads, self.num_agents
 		no = np.concatenate(node_obs)          # (nt*na, n_nodes, node_feat)
 		ad = np.concatenate(adj)               # (nt*na, n_nodes, n_nodes)
 		ego = np.concatenate(agent_id).reshape(-1).astype(np.int64)  # (nt*na,)
 		with torch.no_grad():
-			self.trainer.cbf_barrier.eval()
+			self.trainer.barrier_net.eval()
 			no_t = torch.as_tensor(no, dtype=torch.float32, device=self.device)
 			ad_t = torch.as_tensor(ad, dtype=torch.float32, device=self.device)
 			ego_t = torch.as_tensor(ego, device=self.device)
-			h = self.trainer.cbf_barrier(no_t, ad_t)           # (nt*na, n_nodes)
+			h = self.trainer.barrier_net(no_t, ad_t)           # (nt*na, n_nodes)
 			ar = torch.arange(h.shape[0], device=self.device)
 			h_ego = h[ar, ego_t]                               # (nt*na,)
-			pen = self.cbf_reward_coef * torch.relu(
-				self.cbf_reward_margin - h_ego)                # (nt*na,)
+			pen = self.barrier_reward_coef * torch.relu(
+				self.barrier_reward_margin - h_ego)                # (nt*na,)
 			pen_np = pen.detach().cpu().numpy().reshape(nt, na)
-			self._cbf_log_ctr += 1
-			if self._cbf_log_ctr % 200 == 1:
-				print(f"[CBF-shape] mean h_ego={float(h_ego.mean()):.3f} "
+			self._shape_log_ctr += 1
+			if self._shape_log_ctr % 200 == 1:
+				print(f"[barrier-shape] mean h_ego={float(h_ego.mean()):.3f} "
 					f"mean pen={float(pen.mean()):.4f} "
 					f"frac_penalised={float((pen > 0).float().mean()):.3f}")
 		return rewards - pen_np
@@ -201,7 +201,7 @@ class GMPERunner(Runner):
 					available_actions = np.ones((self.n_rollout_threads, self.num_agents, self.envs.action_space[0].n), dtype=np.float32)
 
 					# Stage-3B: barrier reward shaping (no-op unless enabled)
-					rewards = self._cbf_shape_rewards(rewards, node_obs, adj, agent_id)
+					rewards = self._barrier_shape_rewards(rewards, node_obs, adj, agent_id)
 					# # For no-Collab uncomment the line
 					rewards = rewards[:,:, np.newaxis]
 					data = (obs, agent_id, node_obs, adj, agent_id, rewards,
@@ -246,7 +246,7 @@ class GMPERunner(Runner):
 											self.num_agents, 1), dtype=np.float32)
 
 					# Stage-3B: barrier reward shaping (no-op unless enabled)
-					rewards = self._cbf_shape_rewards(rewards, node_obs, adj, agent_id)
+					rewards = self._barrier_shape_rewards(rewards, node_obs, adj, agent_id)
 					# # For no-Collab uncomment the line
 					rewards = rewards[:,:, np.newaxis]
 					data = (obs, agent_id, node_obs, adj, agent_id, rewards,
@@ -395,18 +395,18 @@ class GMPERunner(Runner):
 
 		aa= np.asarray(envs_aa)
 
-		# ---- Stage-3B: ego-frame CBF safety filter in the training rollout ----
+		# ---- Stage-3B: ego-frame safety filter in the training rollout ----
 		# Same shielded-RL setup as 3A (filter masks unsafe primitives during
 		# training); 3B differs in that the policy also gets a reward-shaping
 		# safety signal. Applied to ACTIVE agents only
 		# (finished agents keep their stop-only mask). The least-unsafe fallback
 		# guarantees every active row keeps >=1 primitive, so no all-zero masks.
-		if self.cbf_filter is not None:
+		if self.safety_filter is not None:
 			node_obs_s = np.concatenate(self.buffer.node_obs[step])
 			adj_s      = np.concatenate(self.buffer.adj[step])
 			obs_s      = np.concatenate(self.buffer.obs[step])
 			agent_id_s = np.concatenate(self.buffer.agent_id[step])
-			avail_f, no_safe = self.cbf_filter.masks(node_obs_s, adj_s, obs_s, agent_id_s)
+			avail_f, no_safe = self.safety_filter.masks(node_obs_s, adj_s, obs_s, agent_id_s)
 			avail_f = np.asarray(avail_f, dtype=np.float32).reshape(
 				self.n_rollout_threads, self.num_agents, -1)
 			for e in range(self.n_rollout_threads):
@@ -414,11 +414,11 @@ class GMPERunner(Runner):
 					if a not in finished[e]:
 						aa[e, a] = avail_f[e, a]
 			flag = True   # store the filtered availability in the buffer
-			self._cbf_filter_log_ctr += 1
-			if self._cbf_filter_log_ctr % 200 == 1:
+			self._filter_log_ctr += 1
+			if self._filter_log_ctr % 200 == 1:
 				blocked = float((avail_f == 0).sum(axis=-1).mean())
 				ns = float(np.asarray(no_safe).mean())
-				print(f"[CBF] filter active: mean blocked={blocked:.2f}/"
+				print(f"[filter] active: mean blocked={blocked:.2f}/"
 					f"{self.envs.action_space[0].n} no_safe_rate={ns:.3f}")
 
 		value, action, action_log_prob, rnn_states, rnn_states_critic \
@@ -697,13 +697,13 @@ class GMPERunner(Runner):
 		# num_total_episode = int(self.all_args.num_env_steps) // self.all_args.episode_length // self.all_args.n_rollout_threads
 
 		obs, agent_id, node_obs, adj = envs.reset(self.all_args.render_episodes)
-		# === CBF eval metrics (added) — resolve the scenario once for the
+		# === safety metrics (added) — resolve the scenario once for the
 		# in/outside-corridor split (side-effect-free is_in_tube query). ===
-		self.cbf_eval_scen = None
-		if getattr(self, "cbf_eval", None) is not None:
-			import onpolicy.algorithms.utils.cbf_eval_metrics as _cbfm
-			self.cbf_eval_scen = _cbfm.get_scenario(envs)
-		# === end CBF eval metrics ===
+		self.eval_scen = None
+		if getattr(self, "safety_metrics", None) is not None:
+			import onpolicy.algorithms.utils.eval_metrics as _em
+			self.eval_scen = _em.get_scenario(envs)
+		# === end safety metrics ===
 		with open(str(self.all_args.model_dir)+'/'+str(self.all_args.model_name)+'_'+str(self.all_args.formation_type)+'_results_collect_oct.csv', 'a', newline="") as f_traj:
 			# create the csv writer
 			writer = csv.writer(f_traj)
@@ -752,37 +752,37 @@ class GMPERunner(Runner):
 			available_actions = np.ones((self.num_agents, self.envs.action_space[0].n), 
 										dtype=np.float32)
 			episode_rewards = []
-			# === CBF eval metrics (added) — start this episode's severity accumulator
-			if getattr(self, "cbf_eval", None) is not None:
-				self.cbf_eval.begin_episode()
-			# === end CBF eval metrics ===
+			# === safety metrics (added) — start this episode's severity accumulator
+			if getattr(self, "safety_metrics", None) is not None:
+				self.safety_metrics.begin_episode()
+			# === end safety metrics ===
 
-			# === CBF trace (diagnostic) — set CBF_TRACE=1 to log in_tube vs conflict.
-			# Writes cbf_traces/<tag>_<scenario>_N<n>_seed<s>_ep<episode>.csv (repo
+			# === filter trace (diagnostic) — set FILTER_TRACE=1 to log in_tube vs conflict.
+			# Writes filter_traces/<tag>_<scenario>_N<n>_seed<s>_ep<episode>.csv (repo
 			# root; <tag> = the run's eval tag, so parallel runs never clobber each
 			# other); off by default. Read with analyse_traces.py. ===
-			_trace_on = bool(os.environ.get("CBF_TRACE"))
+			_trace_on = bool(os.environ.get("FILTER_TRACE") or os.environ.get("CBF_TRACE"))   # old name too
 			if _trace_on:
-				os.makedirs("cbf_traces", exist_ok=True)
+				os.makedirs("filter_traces", exist_ok=True)
 				_ttag = getattr(self.all_args, "run_stage", None) or getattr(self.all_args, "eval_tag", "eval")
-				_trace_f = open(f"cbf_traces/{_ttag}_{self.all_args.scenario_name}_N{self.num_agents}"
+				_trace_f = open(f"filter_traces/{_ttag}_{self.all_args.scenario_name}_N{self.num_agents}"
 					f"_seed{int(self.all_args.seed)}_ep{episode}.csv", "w", newline="")
 				_trace_w = csv.writer(_trace_f)
 				_trace_w.writerow(["ep", "step", "agent", "x", "y", "theta", "speed",
 					"current_tube", "s_along", "in_tube", "min_sep", "los",
 					"leader_id", "leader_dist", "heading_diff",
 					"lat", "half_width", "L", "phase_reached", "status", "n_tubes"])
-			# === end CBF trace init ===
+			# === end filter trace init ===
 
 			for step in range(self.episode_length):
 				# print("\nstep",step)
 				# input("Press Enter to continue...")
 				calc_start = time.time()
-				# === CBF trace (diagnostic) — one row per agent this step ===
+				# === filter trace (diagnostic) — one row per agent this step ===
 				if _trace_on:
-					_cbf_trace_rows(envs.envs[0].world, self.cbf_eval_scen, episode, step, _trace_w)
+					_filter_trace_rows(envs.envs[0].world, self.eval_scen, episode, step, _trace_w)
 					_trace_f.flush()
-				# === end CBF trace ===
+				# === end filter trace ===
 
 				zero_masks = masks[0] == 0
 				if 	not zero_masks.all():
@@ -862,51 +862,51 @@ class GMPERunner(Runner):
 				else:
 					# --- Single-policy (original path) ---
 					self.trainer.prep_rollout()
-					# === CBF eval filter (added) — mask unsafe primitives before the
+					# === evaluation filter (added) — mask unsafe primitives before the
 					# policy acts. Runs ONLY when a world-frame filter is attached
-					# (eval_mpe.py sets self.cbf_eval_filter for filtered runs); with
+					# (eval_mpe.py sets self.eval_filter for filtered runs); with
 					# no filter this block is skipped entirely, so the baseline is
 					# byte-identical to the original. ===
-					if getattr(self, "cbf_eval_filter", None) is not None:
+					if getattr(self, "eval_filter", None) is not None:
 						_wa = envs.envs[0].world.agents
 						_wstate = np.array(
 							[[a.state.p_pos[0], a.state.p_pos[1],
 							  float(a.state.theta), float(a.state.speed)] for a in _wa],
 							dtype=np.float32)[None]                      # (1, na, 4)
-						_scen = getattr(self, "cbf_eval_scen", None)
-						_world_cbf = envs.envs[0].world
+						_scen = getattr(self, "eval_scen", None)
+						_world_f = envs.envs[0].world
 						# [ES] added: imperfect sensing (robustness test; off unless its flags are set)
 						_wtrue = None
-						_sensing = getattr(self, "cbf_sensing", None)
-						_shared = (getattr(_world_cbf, "_sensed_state", None)
-								   if getattr(self, "cbf_policy_sensing", None) is not None else None)
+						_sensing = getattr(self, "sensing_model", None)
+						_shared = (getattr(_world_f, "_sensed_state", None)
+								   if getattr(self, "policy_sensing", None) is not None else None)
 						if _sensing is not None or _shared is not None:
-							from onpolicy.algorithms.utils.cbf_sensing import SensedWorld as _SensedWorld
+							from onpolicy.algorithms.utils.sensing_model import SensedWorld as _SensedWorld
 							_wtrue = _wstate
 							_wstate = (np.asarray(_shared, dtype=np.float32)[None] if _shared is not None
 									   else _sensing.apply(_wtrue[0], parked=np.array(
-										   [bool(getattr(_a, "status", False)) for _a in _world_cbf.agents]))[None])
-							_world_cbf = _SensedWorld(_world_cbf, _wstate[0])
+										   [bool(getattr(_a, "status", False)) for _a in _world_f.agents]))[None])
+							_world_f = _SensedWorld(_world_f, _wstate[0])
 						# per-agent in-corridor flag for the junction gap guard (uses the
 						# scenario's own is_in_tube -- the SAME test as the in/out metric).
 						_win_tube = None
 						try:
-							import onpolicy.algorithms.utils.cbf_eval_metrics as _cbfm
-							_inc = _cbfm.in_corridor_flags(_scen, _world_cbf, _wa)
+							import onpolicy.algorithms.utils.eval_metrics as _em
+							_inc = _em.in_corridor_flags(_scen, _world_f, _wa)
 							if _inc is not None:
 								_win_tube = np.asarray(_inc, dtype=bool)[None]   # (1, na)
 						except Exception:
 							_win_tube = None
 						# [ES] added: route polylines, only for the "route" neighbour model
 						_routes = None
-						_nm = getattr(self.cbf_eval_filter, "neighbour_model", "")
+						_nm = getattr(self.eval_filter, "neighbour_model", "")
 						if _nm == "route":
-							from onpolicy.algorithms.utils.cbf_filter import route_paths as _route_paths
-							_routes = [_route_paths(_scen, _world_cbf)]
+							from onpolicy.algorithms.utils.safety_filter import route_paths as _route_paths
+							_routes = [_route_paths(_scen, _world_f)]
 						elif _nm == "route_map":
-							from onpolicy.algorithms.utils.cbf_filter import route_paths_map as _route_paths_map
-							_routes = [_route_paths_map(_scen, _world_cbf)]
-						_mask, _no_safe = self.cbf_eval_filter.masks_for_threads(
+							from onpolicy.algorithms.utils.safety_filter import route_paths_map as _route_paths_map
+							_routes = [_route_paths_map(_scen, _world_f)]
+						_mask, _no_safe = self.eval_filter.masks_for_threads(
 							np.concatenate(node_obs)[None],
 							np.concatenate(adj)[None], _wstate,
 							agent_in_tube=_win_tube,
@@ -915,12 +915,12 @@ class GMPERunner(Runner):
 						_combined = available_actions * _mask[0]          # (na, n_act)
 						_empty = _combined.sum(axis=-1) == 0
 						_combined[_empty] = available_actions[_empty]     # never all-zero
-						# [ES] 28 Nov (v3): --cbf_log_interventions counts how often the filter overrides the
+						# [ES] 28 Nov (round 3): --filter_log_interventions counts how often the filter overrides the
 						# policy: the move the policy would pick WITHOUT the filter (deterministic, same inputs;
 						# the returned recurrent state is discarded, so the run itself is unchanged) is blocked.
 						# Active aircraft only. Off by default.
-						if getattr(self.all_args, "cbf_log_interventions", False) and \
-								getattr(self, "cbf_eval", None) is not None:
+						if getattr(self.all_args, "filter_log_interventions", False) and \
+								getattr(self, "safety_metrics", None) is not None:
 							_pref, _ = self.trainer.policy.act(
 								np.concatenate(obs), np.concatenate(node_obs), np.concatenate(adj),
 								np.concatenate(agent_id), np.concatenate(rnn_states), np.concatenate(masks),
@@ -928,12 +928,12 @@ class GMPERunner(Runner):
 							_pref = _t2n(_pref).reshape(-1).astype(int)
 							_act_on = np.array([not bool(a.status) for a in _wa], dtype=bool)
 							_hit = _combined[np.arange(len(_pref)), _pref] == 0
-							self.cbf_eval.intervention_step(int((_hit & _act_on).sum()), int(_act_on.sum()))
+							self.safety_metrics.intervention_step(int((_hit & _act_on).sum()), int(_act_on.sum()))
 						available_actions = _combined
-						if getattr(self, "cbf_eval", None) is not None:
-							self.cbf_eval.filter_step(int(_no_safe[0].sum()),
+						if getattr(self, "safety_metrics", None) is not None:
+							self.safety_metrics.filter_step(int(_no_safe[0].sum()),
 								int((_mask[0] == 0).sum()), self.num_agents)
-					# === end CBF eval filter ===
+					# === end evaluation filter ===
 					action, rnn_states = self.trainer.policy.act(
 														np.concatenate(obs),
 														np.concatenate(node_obs),
@@ -971,14 +971,14 @@ class GMPERunner(Runner):
 				# bluesky.update(agent_states)
 				episode_rewards.append(rewards)
 
-				# === CBF eval metrics (added, read-only) — accumulate separation
+				# === safety metrics (added, read-only) — accumulate separation
 				# severity from the POST-step world positions. Observes world state
 				# only; never touches policy/env/RNG, so it cannot change any existing
 				# metric. Skipped entirely when no collector is attached. ===
-				if getattr(self, "cbf_eval", None) is not None:
-					self.cbf_eval.step(envs.envs[0].world.agents,
-						getattr(self, "cbf_eval_scen", None), envs.envs[0].world)
-				# === end CBF eval metrics ===
+				if getattr(self, "safety_metrics", None) is not None:
+					self.safety_metrics.step(envs.envs[0].world.agents,
+						getattr(self, "eval_scen", None), envs.envs[0].world)
+				# === end safety metrics ===
 
 				# Track exit times for agents that just completed (for throughput)
 				current_time = step * self.dt  # dt = 0.1 seconds per step
@@ -1116,18 +1116,18 @@ class GMPERunner(Runner):
 			throughput = len(successful_exits) / (episode_time / 60.0) if episode_time > 0 else 0.0
 			print(f"Episode {episode+1}/{self.all_args.render_episodes} - Throughput: {throughput:.2f} agents/minute")
 			throughput_list.append(throughput)
-			# === CBF eval metrics (added) — hand this episode's ORIGINAL metrics to
+			# === safety metrics (added) — hand this episode's ORIGINAL metrics to
 			# the collector (which pairs them with its own severity geometry). The
 			# collector only READS these; the values above are unchanged. ===
-			if getattr(self, "cbf_eval", None) is not None:
-				self.cbf_eval.end_episode(num_collisions, success,
+			if getattr(self, "safety_metrics", None) is not None:
+				self.safety_metrics.end_episode(num_collisions, success,
 					conformance_percentage, spacing_violations,
 					throughput, episode_time)
-				_cf = self.cbf_eval.closest["all"][-1]
-				print(f"  [cbf] ep {episode+1}: collisions={num_collisions:.1f}  "
+				_cf = self.safety_metrics.closest["all"][-1]
+				print(f"  [eval] ep {episode+1}: collisions={num_collisions:.1f}  "
 					f"success={np.mean(success)*100:.1f}%  "
 					f"min_sep={_cf:.3f}km")
-			# === end CBF eval metrics ===
+			# === end safety metrics ===
 			# Log episode metrics (only active if --eval_mode flag is set)
 			# Note: conformance_percentage from env tracks violations, so invert to get actual conformance
 			violation_pct = np.mean(conformance_percentage) if len(conformance_percentage) > 0 else 0.0
@@ -1386,11 +1386,11 @@ class GMPERunner(Runner):
 		print("Spacing violations Mean:", spacing_violations_mean)
 		print("Spacing violations median:", spacing_violations_median)
 
-		# === CBF eval metrics (added) — print + save the full severity summary
+		# === safety metrics (added) — print + save the full severity summary
 		# (collisions/success/conformance above are the ORIGINAL's, unchanged). ===
-		if getattr(self, "cbf_eval", None) is not None:
-			self.cbf_eval.finalize(self.all_args)
-		# === end CBF eval metrics ===
+		if getattr(self, "safety_metrics", None) is not None:
+			self.safety_metrics.finalize(self.all_args)
+		# === end safety metrics ===
 
 		rewards_mean = np.mean(rewards_arr)
 
