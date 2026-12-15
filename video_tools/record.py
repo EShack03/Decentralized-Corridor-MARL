@@ -5,7 +5,8 @@ Usage (from the repo root, with the repo's Python): python video_tools/record.py
   MODEL_DIR: model_weights for the original policy, or a trained policy's folder (e.g. model_weights_lag/lag_orig3/seed3)
   alone = no filter; filter = the final filter; alone_relu = no filter with the released ReLU evaluation
 Extra flags are appended last, so they override earlier values (argparse keeps the last occurrence),
-e.g. "--cbf_sense_pos_sigma 0.05 --cbf_sense_delay 1" for 50 m position error and 1 s delay.
+e.g. "--cbf_sense_pos_sigma 50 --cbf_sense_vel_sigma 3 --cbf_sense_delay 1" (units m, m/s, s) for 50 m position error,
+3 m/s velocity error and a 1 s delay seen by the filter; add "--policy_sense" so the policy sees the same imperfect picture.
 Side effects: the evaluation writes its usual result .txt and per-episode .csv into the repo root; this script moves
 them into OUT's folder (eval_files/) so organise_results.py never files them as results. Small VIDA_/VIDF_ CSV files
 are also written into MODEL_DIR (ignored by git). Keep OUT outside the repo, e.g. ~/videos/seq_none.npz."""

@@ -14,8 +14,9 @@ python video_tools/record.py OUT.npz LAYOUT N SLUG MODEL_DIR MODE [TEST_SEED] [E
 - `MODEL_DIR`: `model_weights` for the original policy, or a trained policy's folder, e.g. `model_weights_lag/lag_orig3/seed3`
 - `MODE`: `alone` (no filter), `filter` (the final filter), `alone_relu` (no filter, released ReLU evaluation)
 - `TEST_SEED`: default 11. The recording is the first episode of an evaluation run at that seed.
-- `EXTRA FLAGS`: anything the evaluation accepts, appended last, e.g. `--cbf_sense_pos_sigma 0.05 --cbf_sense_delay 1`
-  (50 m position error, 1 s delay; the faint markers for sensed positions are then drawn)
+- `EXTRA FLAGS`: anything the evaluation accepts, appended last, e.g. `--cbf_sense_pos_sigma 50 --cbf_sense_vel_sigma 3 --cbf_sense_delay 1`
+  (units m, m/s and s: 50 m position error, 3 m/s velocity error, 1 s delay, seen by the filter; add `--policy_sense` so the
+  policy flies on the same imperfect picture). The faint markers for sensed positions are then drawn.
 
 Takes about a minute for 10–30 aircraft. Keep `OUT.npz` outside the repo (e.g. `~/videos/seq_none.npz`). The evaluation's own result
 `.txt` and per-episode `.csv` are moved from the repo root into `eval_files/` next to `OUT.npz`, so `organise_results.py` never files
