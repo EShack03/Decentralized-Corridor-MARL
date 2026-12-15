@@ -17,7 +17,9 @@ python video_tools/record.py OUT.npz LAYOUT N SLUG MODEL_DIR MODE [TEST_SEED] [E
 - `EXTRA FLAGS`: anything the evaluation accepts, appended last, e.g. `--cbf_sense_pos_sigma 0.05 --cbf_sense_delay 1`
   (50 m position error, 1 s delay; the faint markers for sensed positions are then drawn)
 
-Takes about a minute for 10–30 aircraft. Writes small `VIDA_` / `VIDF_` CSV files into `MODEL_DIR` (ignored by git).
+Takes about a minute for 10–30 aircraft. Keep `OUT.npz` outside the repo (e.g. `~/videos/seq_none.npz`). The evaluation's own result
+`.txt` and per-episode `.csv` are moved from the repo root into `eval_files/` next to `OUT.npz`, so `organise_results.py` never files
+them as results. Small `VIDA_` / `VIDF_` CSV files are also written into `MODEL_DIR` (ignored by git).
 
 ## 2. Render (any Python with numpy, a Cairo binding and ffmpeg)
 
@@ -34,9 +36,9 @@ python video_tools/render.py OUT.mp4 "Title" a.npz "Label a" [b.npz "Label b" [c
 ## Example: no filter vs final filter, sequential, 30 aircraft, test seed 4
 
 ```
-python video_tools/record.py seq_none.npz   seq 30 original model_weights alone  4
-python video_tools/record.py seq_filter.npz seq 30 original model_weights filter 4
-python video_tools/render.py seq.mp4 "Sequential, 30 aircraft" seq_none.npz "No filter" seq_filter.npz "Final filter"
+python video_tools/record.py ~/videos/seq_none.npz   seq 30 original model_weights alone  4
+python video_tools/record.py ~/videos/seq_filter.npz seq 30 original model_weights filter 4
+python video_tools/render.py ~/videos/seq.mp4 "Sequential, 30 aircraft" ~/videos/seq_none.npz "No filter" ~/videos/seq_filter.npz "Final filter"
 ```
 
 On the server, set `OMP_NUM_THREADS=1 MKL_NUM_THREADS=1` first and use `.venv/bin/python` for step 1.

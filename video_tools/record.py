@@ -6,7 +6,9 @@ Usage (from the repo root, with the repo's Python): python video_tools/record.py
   alone = no filter; filter = the final filter; alone_relu = no filter with the released ReLU evaluation
 Extra flags are appended last, so they override earlier values (argparse keeps the last occurrence),
 e.g. "--cbf_sense_pos_sigma 0.05 --cbf_sense_delay 1" for 50 m position error and 1 s delay.
-Side effect: eval_mpe.py writes small VIDA_/VIDF_ CSV files into MODEL_DIR (ignored by git)."""
+Side effects: the evaluation writes its usual result .txt and per-episode .csv into the repo root; this script moves
+them into OUT's folder (eval_files/) so organise_results.py never files them as results. Small VIDA_/VIDF_ CSV files
+are also written into MODEL_DIR (ignored by git). Keep OUT outside the repo, e.g. ~/videos/seq_none.npz."""
 import sys, importlib.util, pickle
 from pathlib import Path
 import numpy as np
@@ -60,8 +62,13 @@ tag = "VIDA_tanh" if mode == "alone" else "VIDF_tanh"
 argv = (H.BASE.format(md=md, sc=sc, n=n, L=el, E=1, s=seed, t=tag, slug=slug) + flags + " " + extra).split()
 print("EXTRA:", extra, "| SEED:", seed, flush=True)
 if mode == "alone_relu": argv = [x for x in argv if x != "--use_ReLU"]     # as the released evaluation ran it
-import os; os.chdir(ROOT)
+import os, time, shutil; os.chdir(ROOT)
+t_start = time.time()
 ev.main(argv)
+keep = Path(out).parent / "eval_files"; keep.mkdir(parents=True, exist_ok=True)
+for f in ROOT.glob(tag + "_*"):                     # this run's result files: out of the repo root
+    if f.is_file() and f.stat().st_mtime >= t_start - 1:
+        shutil.move(str(f), str(keep / f.name)); print("moved", f.name, "->", keep)
 # per step: executed move = last policy call; policy's own preferred move = first call when two calls were made
 pref, exe = [], []
 for c in REC["steps_calls"]:
